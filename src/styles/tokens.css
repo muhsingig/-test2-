@@ -1,0 +1,76 @@
+@property --reserve {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --lit {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --sweep {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -30%;
+}
+@property --glow {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  /* palette */
+  --velvet: #0a0a0b;
+  --velvet-2: #111113;
+  --velvet-3: #18181b;
+  --rhodium: #c9cdd2;
+  --rhodium-dim: #a9aeb5;
+  --rhodium-mute: #8b9098;
+  --gilt: #c8a24a;
+  --gilt-dim: #9c7e39;
+  --ruby: #b3122e;
+  --ruby-lit: #e74c64;
+  --blued-1: #1f3b73;
+  --blued-2: #4b67b5;
+  --lume: #ddf5c8;
+  --paper: #ede8df;
+  --paper-2: #e2dccf;
+  --ink: #17171a;
+  --ink-mute: #4d4c4a;
+  --hairline: rgb(201 205 210 / 0.16);
+  --hairline-strong: rgb(201 205 210 / 0.32);
+  --ink-hairline: rgb(23 23 26 / 0.18);
+
+  /* type */
+  --f-display: 'Bodoni Moda Variable', 'Bodoni Moda', 'Didot', 'Bodoni 72', serif;
+  --f-body: 'Hanken Grotesk Variable', 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --f-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* the smallest type on the site: 11px */
+  --t-micro: 0.6875rem;
+  --t-label: 0.72rem;
+  --t-small: 0.875rem;
+  --t-body: 1.0625rem;
+  --t-lead: clamp(1.15rem, 0.9rem + 0.6vw, 1.4rem);
+  --t-h3: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);
+  --t-h2: clamp(2.4rem, 1.2rem + 4vw, 5.6rem);
+  --t-display: clamp(4.2rem, 1rem + 10.5vw, 13.5rem);
+
+  /* space */
+  --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3.5rem);
+  --hud-h: 4.5rem;
+  --reserve-w: 4.75rem;
+
+  /* motion (mirrors src/core/eases.ts for CSS-only transitions) */
+  --e-detent: cubic-bezier(0.2, 0, 0.32, 1.09);
+  --e-settle: cubic-bezier(0.14, 0, 0.2, 1.12);
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --hud-h: 3.75rem;
+    --reserve-w: 1.75rem;
+  }
+}

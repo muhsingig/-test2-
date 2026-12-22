@@ -1,0 +1,99 @@
+/* The static fallback (no WebGPU, no WebGL 2): every scene as a drawing. */
+html.no-world .s-cx__dial svg,
+html.no-world .anchor--crown .anchor svg {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  overflow: visible;
+  transition: opacity 1.1s linear;
+}
+html.no-world.is-wound .anchor--crown .anchor svg {
+  opacity: 0.12;
+}
+html.no-world .crown-ctl--dial,
+html.no-world .crown-ctl--finale {
+  --size: max(3rem, 14%);
+  left: 102%;
+}
+.static-movement--close {
+  position: absolute;
+  inset: 0;
+  opacity: 0.9;
+}
+.static-part,
+.static-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.static-part {
+  rotate: -18deg;
+}
+.static-part * {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  fill: none;
+}
+.static-part .sp-gilt {
+  fill: color-mix(in oklab, var(--gilt) 34%, var(--velvet));
+  fill-rule: evenodd;
+  stroke: var(--gilt);
+}
+.static-part .sp-steel {
+  fill: color-mix(in oklab, var(--rhodium) 34%, var(--velvet));
+  fill-rule: evenodd;
+  stroke: var(--rhodium);
+}
+.static-part .sp-blued {
+  fill: #1f3b73;
+  stroke: #4b67b5;
+}
+.static-part .sp-ruby {
+  fill: var(--ruby);
+  stroke: var(--ruby-lit);
+}
+.static-part .sp-hole {
+  fill: var(--velvet);
+}
+.static-part .sp-spring {
+  stroke: #4b67b5;
+}
+.static-part .sp-steelline {
+  stroke: var(--rhodium);
+}
+.static-part .sp-line {
+  stroke: rgb(10 10 11 / 0.7);
+}
+.static-portrait path {
+  fill: var(--paper);
+}
+.static-portrait circle {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 0.6;
+}
+html.no-world .cal-apertures {
+  background: repeating-conic-gradient(rgb(201 205 210 / 0.09) 0 0.7deg, transparent 0.7deg 3deg);
+}
+html.no-world .gt-twin__name {
+  background: rgb(10 10 11 / 0.8);
+}
+/* after a lost context the canvas still shows its last frame */
+html.no-world .world {
+  visibility: hidden;
+}
+
+/* the drawn case is thicker than the rendered one: keep it off the words */
+@media (min-width: 1000px) {
+  html.no-world .anchor--crown .anchor svg {
+    inset: 4%;
+    width: 92%;
+    height: 92%;
+  }
+  html.no-world .crown-ctl--finale {
+    left: 95%;
+  }
+}

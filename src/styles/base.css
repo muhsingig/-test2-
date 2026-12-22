@@ -1,0 +1,436 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--velvet);
+  color: var(--rhodium);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gilt-dim) var(--velvet);
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  /* the mono ships in two weights: never smear a third */
+  font-synthesis-weight: none;
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  font-weight: 400;
+  font-feature-settings: 'kern', 'liga';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  min-height: 100svh;
+}
+
+html.is-loading body {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+table {
+  border-collapse: collapse;
+}
+img,
+svg {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── the one canvas ───────────────────────────────────────────────────────────── */
+.world {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s linear;
+}
+html.has-world .world {
+  opacity: 1;
+}
+main {
+  position: relative;
+  z-index: 1;
+}
+main:focus {
+  outline: none;
+}
+
+/* ── type primitives ─────────────────────────────────────────────────────────── */
+.eng-label {
+  font-family: var(--f-body);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rhodium-dim);
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+}
+.eng-label__index {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--gilt);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.25rem;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition:
+    color 0.2s linear,
+    background-color 0.2s linear,
+    border-color 0.2s linear;
+}
+.btn--line {
+  border: 1px solid var(--gilt);
+  color: var(--gilt);
+}
+.btn--line:hover {
+  background: var(--gilt);
+  color: var(--velvet);
+}
+.btn--quiet {
+  color: var(--rhodium-dim);
+  border: 1px solid transparent;
+}
+.btn--quiet:hover {
+  color: var(--rhodium);
+  border-color: var(--hairline-strong);
+}
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gilt);
+  padding: 0.6rem 0;
+  border-bottom: 1px solid currentColor;
+}
+.link-arrow span {
+  transition: transform 0.35s var(--e-detent);
+}
+.link-arrow:hover span {
+  transform: translateX(0.35em);
+}
+
+/* ── skip link + focus bracket ───────────────────────────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--gilt);
+  outline-offset: 5px;
+}
+html.has-bracket :focus-visible {
+  outline: none;
+}
+.focus-bracket {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition:
+    transform 0.32s var(--e-detent),
+    width 0.32s var(--e-detent),
+    height 0.32s var(--e-detent),
+    opacity 0.12s linear;
+}
+.focus-bracket.is-on {
+  opacity: 1;
+}
+.focus-bracket i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid var(--gilt);
+}
+.focus-bracket i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-left-width: 1.5px;
+  border-top-width: 1.5px;
+}
+.focus-bracket i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-right-width: 1.5px;
+  border-top-width: 1.5px;
+}
+.focus-bracket i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-left-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+.focus-bracket i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+.view--calibre .focus-bracket i,
+html.on-paper .focus-bracket i {
+  border-color: var(--ink);
+}
+
+/* anchors are invisible boxes the 3D world aligns to */
+.anchor {
+  display: block;
+}
+
+/* instructions for the hand that holds the device */
+.for-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+  .for-touch {
+    display: inline;
+  }
+}
+
+/* ── crown control (shared by complications + finale) ───────────────────────── */
+.crown-ctl {
+  --size: 7.5rem;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  position: relative;
+}
+.crown-ctl:active {
+  cursor: grabbing;
+}
+.crown-ctl svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* it lies over the rendered crown, at three o'clock on the watch it belongs to */
+.crown-ctl--dial,
+.crown-ctl--finale {
+  --size: max(4rem, 17%);
+  position: absolute;
+  top: 50%;
+  left: 107%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.crown-ctl--finale {
+  left: 103%;
+}
+html.has-world .crown-ctl > svg {
+  opacity: 0;
+}
+/* a gilt arc beside the crown: roll it this way */
+.crown-ctl__cue {
+  display: none;
+}
+html.has-world .crown-ctl__cue {
+  display: block;
+  position: absolute;
+  left: calc(100% + 0.1rem);
+  top: 50%;
+  width: 0.7rem;
+  height: 3.4rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* there is no room beside the dial on narrow screens: the numerals below do the job */
+@media (max-width: 900px) {
+  html.has-world .crown-ctl--dial .crown-ctl__cue {
+    display: none;
+  }
+}
+.crown-ctl__cue path {
+  fill: none;
+  stroke: var(--gilt);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+.crown-ctl:hover .crown-ctl__cue path,
+.crown-ctl:focus-visible .crown-ctl__cue path {
+  opacity: 1;
+}
+.crown-ctl__knurl rect {
+  fill: var(--rhodium-dim);
+}
+.crown-ctl__face {
+  fill: var(--velvet-3);
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+.crown-ctl__boss {
+  fill: var(--gilt);
+}
+
+/* ── colophon ────────────────────────────────────────────────────────────────── */
+.colophon {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 2.5rem;
+  padding: 2.5rem var(--gutter) 2.25rem;
+  font-size: var(--t-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rhodium-mute);
+  border-top: 1px solid var(--hairline);
+  background: var(--velvet);
+}
+
+.colophon ul {
+  display: flex;
+  gap: 1.4rem;
+}
+.colophon a {
+  display: inline-block;
+  padding: 0.6rem 0;
+  color: var(--rhodium-dim);
+}
+.colophon a:hover {
+  color: var(--rhodium);
+}
+.colophon__email {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-family: var(--f-mono);
+}
+
+/* ── view transitions (route changes) ────────────────────────────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+}
+::view-transition-old(root) {
+  animation-name: vt-shutter-out;
+}
+::view-transition-new(root) {
+  animation-name: vt-shutter-in;
+}
+@keyframes vt-shutter-out {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes vt-shutter-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* ── static fallback (no WebGL) ──────────────────────────────────────────────── */
+html.no-world .world {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

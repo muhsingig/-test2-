@@ -1,0 +1,585 @@
+/* 04 Calibre sheet (/calibre/:slug): the watch in a black studio, then the paper technical sheet */
+.view--calibre {
+  --accent: hsl(var(--accent-h) 45% 38%);
+  --ink-gilt: #7a5f22;
+  --rule: 1px solid var(--ink-hairline);
+  --rule-strong: 1px solid var(--ink);
+}
+
+/* ── hero: velvet studio ─────────────────────────────────────────────────────── */
+.cs-hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+}
+/* the studio's light falls off towards the copy */
+.cs-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(10 10 11 / 0.72) 0%, rgb(10 10 11 / 0.4) 26%, rgb(10 10 11 / 0) 44%);
+}
+.cs-hero__dial {
+  position: absolute;
+  left: 60%;
+  top: 50%;
+  width: min(74vh, 48vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -48%);
+}
+.cs-hero__fallback {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.6));
+}
+.cs-hero__copy {
+  position: absolute;
+  z-index: 1;
+  left: var(--gutter);
+  bottom: clamp(2.5rem, 10vh, 6.5rem);
+  width: min(30rem, 36vw);
+  display: grid;
+  gap: 1.35rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--hairline-strong);
+}
+.cs-hero__copy .eng-label {
+  color: var(--rhodium-mute);
+  font-family: var(--f-mono);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.cs-hero__title {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 0.9rem + 3.3vw, 4.9rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 96;
+  color: var(--rhodium);
+  text-wrap: balance;
+}
+.cs-hero__title span {
+  display: block;
+  font-family: var(--f-body);
+  font-size: var(--t-label);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gilt);
+  margin-bottom: 1.1rem;
+}
+.cs-hero__summary {
+  color: var(--rhodium-dim);
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ── the sheet: paper, engraved rules ───────────────────────────────────────── */
+.cs-sheet {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(4.5rem, 12vh, 8rem) var(--gutter) clamp(3.5rem, 9vh, 6rem);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 2.5rem);
+  row-gap: clamp(4rem, 11vh, 7.5rem);
+  counter-reset: cs-sec;
+}
+/* a plate border, as on a technical drawing */
+.cs-sheet::before {
+  content: '';
+  position: absolute;
+  inset: clamp(0.6rem, 1.2vw, 1.1rem);
+  border: 1px solid var(--ink-hairline);
+  outline: 1px solid var(--ink-hairline);
+  outline-offset: -5px;
+  pointer-events: none;
+}
+.cs-sheet .eng-label {
+  color: var(--ink);
+  font-weight: 700;
+  align-items: center;
+}
+/* section headings: an engraved roman numeral, the label, and a rule to the margin */
+.cs-sheet h2.eng-label::before {
+  counter-increment: cs-sec;
+  content: counter(cs-sec, upper-roman) '.';
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-gilt);
+}
+.cs-sheet h2.eng-label::after {
+  content: '';
+  flex: 1;
+  height: 0;
+  border-top: var(--rule);
+  margin-left: 0.4rem;
+}
+
+/* specifications: a title block */
+.cs-specs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-top: 3px double var(--ink);
+  border-bottom: var(--rule-strong);
+}
+.cs-specs div {
+  padding: 1.1rem 1rem 1.2rem;
+  min-width: 0;
+}
+.cs-specs div:first-child {
+  padding-left: 0;
+}
+.cs-specs div + div {
+  border-left: var(--rule);
+}
+.cs-specs dt {
+  font-size: var(--t-micro);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 0.55rem;
+}
+.cs-specs dd {
+  font-family: var(--f-mono);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+/* components: a parts list with leader rules */
+.cs-parts {
+  grid-column: 1 / 5;
+  display: grid;
+  gap: 1.4rem;
+  align-content: start;
+}
+.cs-parts ul {
+  border-top: var(--rule-strong);
+}
+.cs-parts li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  align-items: baseline;
+  padding: 0.85rem 0;
+  border-bottom: var(--rule);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.cs-parts__no {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-gilt);
+}
+
+/* assembly notes */
+.cs-notes {
+  grid-column: 6 / -1;
+  display: grid;
+  gap: 0;
+  align-content: start;
+}
+.cs-notes__title {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.3rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  font-variation-settings: 'opsz' 72;
+  margin-bottom: 2rem;
+}
+.cs-note {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 1.5rem;
+  padding: 1.4rem 0 1.6rem;
+  border-top: var(--rule);
+}
+.cs-note:first-of-type {
+  border-top: var(--rule-strong);
+}
+.cs-note h3 {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-top: 0.3rem;
+}
+.cs-note h3 span {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  color: var(--ink-gilt);
+  min-width: 2rem;
+}
+.cs-note p {
+  font-size: 1.06rem;
+  line-height: 1.62;
+  max-width: 38rem;
+  text-wrap: pretty;
+}
+
+/* metrics: three registers */
+.cs-metrics {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2.5rem;
+}
+.cs-metrics ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--rule-strong);
+  border-bottom: var(--rule);
+}
+.subdial {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 2.4rem 1rem 2.2rem;
+}
+.subdial + .subdial {
+  border-left: var(--rule);
+}
+.subdial svg {
+  width: min(13rem, 100%);
+  aspect-ratio: 1;
+  margin-bottom: 1rem;
+  overflow: visible;
+}
+.subdial__ring {
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  stroke-width: 0.9;
+}
+.subdial__track {
+  fill: none;
+  stroke: var(--ink-hairline);
+  stroke-width: 1.4;
+}
+.subdial__arc {
+  fill: none;
+  stroke: var(--ruby);
+  stroke-width: 1.6;
+  stroke-dasharray: calc(var(--h, var(--v)) * 1) 2;
+}
+.subdial__ticks line {
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+.subdial__ticks line.is-major {
+  stroke-width: 1.4;
+}
+.subdial.is-armed .subdial__ticks line:not(.is-past) {
+  stroke: rgb(23 23 26 / 0.28);
+}
+.subdial__hand {
+  stroke: var(--ruby);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transform: rotate(calc(var(--h, var(--v)) * 300deg - 150deg));
+}
+.subdial__pin {
+  fill: var(--ink);
+}
+.subdial__value {
+  white-space: pre;
+  font-family: var(--f-mono);
+  font-size: 1rem;
+  color: var(--ink-mute);
+}
+.subdial__value b {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: clamp(2rem, 1.4rem + 1.4vw, 2.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.subdial__count {
+  display: inline-block;
+  text-align: right;
+}
+.subdial__label {
+  font-size: var(--t-micro);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  max-width: 16rem;
+}
+
+/* plaques */
+.cs-gallery {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2.5rem;
+}
+.cs-gallery ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2.5rem);
+}
+.plaque figcaption {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: var(--rule);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.plaque figcaption span {
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  color: var(--ink-gilt);
+}
+.plaque__enamel {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.7),
+    0 18px 30px -18px rgb(23 23 26 / 0.7),
+    0 3px 6px -3px rgb(23 23 26 / 0.4);
+  /* before the SVG is drawn: the enamel tone */
+  background: hsl(var(--accent-h) 50% 21%);
+}
+.plaque__svg,
+.plaque__enamel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.plaque__enamel img {
+  object-fit: cover;
+}
+.plaque__enamel--photo {
+  box-shadow:
+    inset 0 0 0 6px #b48a35,
+    0 18px 30px -18px rgb(23 23 26 / 0.7);
+}
+/* the light sweep: a specular band crossing the glass-flat enamel */
+.plaque__enamel::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgb(255 248 232 / 0.08) 45%,
+    rgb(255 248 232 / 0.5) 50%,
+    rgb(255 248 232 / 0.08) 55%,
+    transparent 62%
+  );
+  transform: translateX(var(--sweep));
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.plaque.is-on .plaque__enamel::after {
+  animation: plaque-sweep 1.5s linear calc(var(--k) * 0.16s) both;
+}
+html.is-still .plaque.is-on .plaque__enamel::after {
+  animation: none;
+}
+@keyframes plaque-sweep {
+  0% {
+    --sweep: -45%;
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    --sweep: 45%;
+    opacity: 0;
+  }
+}
+
+/* back / next */
+.cs-enquire {
+  grid-column: 1 / -1;
+  font-family: var(--f-display);
+  font-size: clamp(1.25rem, 0.9rem + 1vw, 1.8rem);
+  line-height: 1.3;
+}
+.cs-enquire a {
+  text-decoration: underline 1px var(--ink-gilt);
+  text-underline-offset: 0.25em;
+}
+.subdial__scale {
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  text-anchor: middle;
+  fill: var(--ink-mute);
+}
+.cs-nav {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.5rem 2rem;
+  flex-wrap: wrap;
+  padding-top: 2.2rem;
+  border-top: 3px double var(--ink);
+}
+.cs-nav .link-arrow {
+  color: var(--ink);
+  min-height: 2.75rem;
+}
+.cs-nav__next {
+  font-family: var(--f-display);
+  font-size: clamp(1.25rem, 0.9rem + 1vw, 1.8rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variation-settings: 'opsz' 48;
+}
+
+/* ── tablet + phone: the watch above, the copy below ──────────────────────── */
+@media (max-width: 900px) {
+  .cs-hero {
+    min-height: 40rem;
+  }
+  .cs-hero::before {
+    background: linear-gradient(
+      0deg,
+      rgb(10 10 11 / 0.86) 0%,
+      rgb(10 10 11 / 0.55) 30%,
+      rgb(10 10 11 / 0) 50%
+    );
+  }
+  .cs-hero__dial {
+    left: calc(50% - var(--reserve-w) * 0.35);
+    top: 37%;
+    width: min(calc(100vw - var(--reserve-w) * 1.4), 60svh);
+    transform: translate(-50%, -50%);
+  }
+  .cs-hero__copy {
+    right: var(--gutter);
+    width: auto;
+    bottom: clamp(1.75rem, 5vh, 3rem);
+    gap: 1rem;
+  }
+  .cs-specs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cs-specs div:nth-child(3n + 1) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .cs-specs div:nth-child(n + 4) {
+    border-top: var(--rule);
+  }
+  .cs-parts,
+  .cs-notes {
+    grid-column: 1 / -1;
+  }
+  .cs-parts ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .cs-note {
+    grid-template-columns: 8rem 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .cs-hero__title {
+    font-size: clamp(2.3rem, 1.2rem + 5vw, 3rem);
+  }
+  .cs-hero__summary {
+    font-size: 1.02rem;
+  }
+  .cs-sheet {
+    row-gap: 3.75rem;
+  }
+  .cs-sheet::before {
+    display: none;
+  }
+  .cs-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-specs div,
+  .cs-specs div:nth-child(3n + 1) {
+    padding: 0.9rem 0.8rem 1rem;
+    border-left: var(--rule);
+    border-top: var(--rule);
+  }
+  .cs-specs div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .cs-specs div:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  .cs-parts ul {
+    grid-template-columns: 1fr;
+  }
+  .cs-note {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .cs-metrics ul {
+    grid-template-columns: 1fr;
+  }
+  .subdial {
+    grid-template-columns: 7.5rem 1fr;
+    grid-template-rows: auto auto;
+    justify-items: start;
+    align-items: center;
+    text-align: left;
+    column-gap: 1.25rem;
+    padding: 1.4rem 0;
+  }
+  .subdial + .subdial {
+    border-left: 0;
+    border-top: var(--rule);
+  }
+  .subdial svg {
+    grid-row: 1 / 3;
+    width: 7.5rem;
+    margin: 0;
+  }
+  .subdial__value {
+    align-self: end;
+  }
+  .subdial__label {
+    align-self: start;
+  }
+  .cs-gallery ul {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .cs-nav {
+    flex-direction: column;
+    align-items: start;
+  }
+}

@@ -1,0 +1,200 @@
+/* 01 Exploded view */
+.movement-track {
+  position: relative;
+}
+.s-hero {
+  position: relative;
+  height: 340vh;
+}
+.s-hero__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.anchor--hero {
+  position: absolute;
+  right: 2vw;
+  top: 47%;
+  width: min(80vh, 56vw);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+.s-hero__copy {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(2rem, 7vh, 5rem);
+  max-width: min(64rem, 70vw);
+}
+.s-hero__kicker {
+  margin-bottom: 1.6rem;
+}
+.s-hero__title {
+  font-weight: 400;
+}
+.s-hero__name {
+  display: block;
+  font-family: var(--f-display);
+  font-size: clamp(1.7rem, 1.2rem + 1.3vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 48;
+  color: var(--gilt);
+  margin-bottom: 1.1rem;
+}
+.s-hero__role {
+  display: block;
+  font-family: var(--f-display);
+  font-size: var(--t-display);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  font-variation-settings: 'opsz' 96;
+  color: var(--rhodium);
+  /* the type sits in front of the movement: a velvet halo keeps it legible over bright metal */
+  text-shadow:
+    0 0 0.35em rgb(10 10 11 / 0.85),
+    0 0 0.08em rgb(10 10 11 / 0.9);
+}
+.s-hero__word {
+  display: inline-block;
+}
+.s-hero__word:nth-child(2) {
+  font-style: italic;
+  display: block;
+  padding-left: 0.55em;
+}
+.s-hero__line {
+  margin-top: 1.8rem;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: var(--t-lead);
+  color: var(--rhodium-dim);
+  font-variation-settings: 'opsz' 28;
+}
+.s-hero__readout {
+  position: absolute;
+  right: calc(var(--reserve-w) + var(--gutter));
+  bottom: clamp(2rem, 7vh, 5rem);
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  color: var(--rhodium-mute);
+  text-align: right;
+  display: grid;
+  gap: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.s-hero__readout span {
+  font-family: var(--f-body);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-right: 0.6rem;
+}
+.s-hero__readout b {
+  font-weight: 500;
+  color: var(--rhodium);
+}
+.s-hero__hint {
+  margin-top: 0.8rem;
+  color: var(--gilt);
+  font-family: var(--f-body);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+@media (max-width: 720px) {
+  .s-hero {
+    height: 300vh;
+  }
+  .anchor--hero {
+    left: 50%;
+    right: auto;
+    top: 36%;
+    width: 96vw;
+    transform: translate(-50%, -50%);
+  }
+  .s-hero__copy {
+    max-width: none;
+    right: var(--gutter);
+    bottom: 5.5rem;
+  }
+  .s-hero__kicker {
+    margin-bottom: 1rem;
+  }
+  .s-hero__role {
+    font-size: 4.1rem;
+  }
+  .s-hero__line {
+    margin-top: 1rem;
+  }
+  .s-hero__readout {
+    left: var(--gutter);
+    right: auto;
+    bottom: 1.5rem;
+    text-align: left;
+    grid-auto-flow: column;
+    gap: 1.2rem;
+  }
+  .s-hero__hint {
+    margin-top: 0;
+  }
+}
+
+/* static fallback: the calibre drawn in plan view */
+.static-movement {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.static-movement path,
+.static-movement circle {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+}
+.static-movement .sm-plate {
+  stroke: color-mix(in oklab, var(--rhodium) 55%, transparent);
+}
+.static-movement .sm-plate--in,
+.static-movement .sm-dash {
+  stroke: color-mix(in oklab, var(--rhodium) 28%, transparent);
+  stroke-dasharray: 4 3;
+}
+.static-movement .sm-axis {
+  stroke: color-mix(in oklab, var(--rhodium) 22%, transparent);
+  stroke-dasharray: 10 3 2 3;
+}
+.static-movement .sm-gilt {
+  stroke: var(--gilt);
+  fill: color-mix(in oklab, var(--gilt) 9%, transparent);
+  fill-rule: evenodd;
+}
+.static-movement .sm-steel {
+  stroke: var(--rhodium);
+  fill: color-mix(in oklab, var(--rhodium) 8%, transparent);
+  fill-rule: evenodd;
+}
+.static-movement .sm-blued {
+  stroke: #4b67b5;
+  stroke-width: 0.8;
+}
+.static-movement .sm-ruby {
+  stroke: none;
+  fill: var(--ruby);
+}
+.static-movement .sm-leader {
+  stroke: color-mix(in oklab, var(--rhodium) 45%, transparent);
+}
+.static-movement text {
+  font-family: var(--f-mono);
+  font-size: 0.62px;
+  letter-spacing: 0.08em;
+  fill: color-mix(in oklab, var(--rhodium) 78%, transparent);
+}
+.static-movement .sm-title {
+  font-size: 0.7px;
+  fill: var(--gilt);
+}
