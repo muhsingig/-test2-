@@ -1,5 +1,5 @@
 /**
- * 03 Complications — the dial side of calibre AR-01.
+ * 03 Complications — the dial side of the watch.
  *
  * Guilloché under grand-feu enamel, a date-style project disc read through a window at 12, three
  * recessed azurage sub-dials (role at 12, small seconds on the real fourth-wheel arbor at 8, year at
@@ -26,7 +26,7 @@ import {
   TorusGeometry,
   Vector2,
 } from 'three/webgpu';
-import { featured, person, projects, workshop } from '../content/site';
+import { CATEGORY_MARK, MONTHS, featured, person, workshop } from '../content/site';
 import { store } from '../core/store';
 import { EASE } from '../core/eases';
 import { movement } from '../mechanics/sim';
@@ -73,7 +73,7 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
   const B = { x: -model.balancePos.x, y: model.balancePos.y, r: 4.5 };
   const SUB_R = 2.75;
   const subSec = { x: -fourth.x, y: fourth.y };
-  const subYear = { x: fourth.x, y: fourth.y };
+  const subMonth = { x: fourth.x, y: fourth.y };
   const subRole = { x: 0, y: 6.3 };
   const WIN = { r0: 10.55, r1: 12.35, half: (21 * Math.PI) / 180 };
 
@@ -91,7 +91,7 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
   for (const h of [
     circle(B.r, 96, B.x, B.y),
     circle(SUB_R, 64, subSec.x, subSec.y),
-    circle(SUB_R, 64, subYear.x, subYear.y),
+    circle(SUB_R, 64, subMonth.x, subMonth.y),
     circle(SUB_R, 64, subRole.x, subRole.y),
     winPoly,
   ])
@@ -115,7 +115,7 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
   const az = azurage();
   mats.push(az);
   const subGeo = keep(new CircleGeometry(SUB_R + 0.05, 64));
-  for (const c of [subSec, subYear, subRole]) {
+  for (const c of [subSec, subMonth, subRole]) {
     const d = new Mesh(subGeo, az);
     d.position.set(c.x, c.y, 0.1);
     d.receiveShadow = true;
@@ -154,14 +154,9 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
   group.add(disc);
 
   // ── print (one transparent layer over the enamel) ─────────────────────────────────────
-  const years = projects.map((p) => p.year);
-  const yMin = Math.min(...years) - 1;
-  const yMax = Math.max(new Date().getFullYear(), ...years);
-  const roleMarks = Array.from(new Set(featured.map((p) => p.roleMark)));
-  function yearAngle(y: number) {
-    const u = yMax === yMin ? 0.5 : (y - yMin) / (yMax - yMin);
-    return -0.75 * Math.PI + u * 1.5 * Math.PI;
-  }
+  const roleMarks = Array.from(new Set(featured.map((p) => CATEGORY_MARK[p.category])));
+  /** December at the top, then round the year */
+  const monthAngle = (m: number) => ((m % 12) / 12) * TAU;
   const printTex = drawPrint();
   texs.push(printTex);
   const printMat = new MeshStandardNodeMaterial({
@@ -304,12 +299,16 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
     return h;
   };
   const secHand = subHand(subSec, 2.45);
-  const yearHand = subHand(subYear, 2.3);
+  const monthHand = subHand(subMonth, 2.3);
   const roleHand = subHand(subRole, 2.3);
 
   // ── state: the project wheel ──────────────────────────────────────────────────────────────
   const roleAngle = (mark: string) => (roleMarks.indexOf(mark) / roleMarks.length) * TAU;
-  const state = { disc: 0, year: yearAngle(featured[0].year), role: roleAngle(featured[0].roleMark) };
+  const state = {
+    disc: 0,
+    month: monthAngle(featured[0].month),
+    role: roleAngle(CATEGORY_MARK[featured[0].category]),
+  };
   enamel.setNow(featured[0].guillochePattern, featured[0].accentHue);
   let shown = 0;
   let house = false;
@@ -318,15 +317,15 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
     const p = featured[i];
     shown = i;
     const disc = discAt(i);
-    const year = yearAngle(p.year);
-    const role = roleAngle(p.roleMark);
+    const month = monthAngle(p.month);
+    const role = roleAngle(CATEGORY_MARK[p.category]);
     if (store.still) {
-      Object.assign(state, { disc, year, role });
+      Object.assign(state, { disc, month, role });
       enamel.setNow(p.guillochePattern, p.accentHue);
       return;
     }
     // instantaneous jump: the jumper drops the disc one position and it lands with a detent
-    gsap.to(state, { disc, year, role, duration: 0.34, ease: EASE.detent, overwrite: true });
+    gsap.to(state, { disc, month, role, duration: 0.34, ease: EASE.detent, overwrite: true });
     // the rose engine re-cuts the dial behind a travelling graver
     enamel.setTarget(p.guillochePattern, p.accentHue);
     gsap.fromTo(enamel.cut, { value: 0 }, { value: 1, duration: 1.15, ease: EASE.settle, overwrite: true });
@@ -357,7 +356,7 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
       hourHand.rotation.z = -(hrs / 12) * TAU;
       minuteHand.rotation.z = -(mins / 60) * TAU;
       secHand.rotation.z = -(movement.secondsHand + secOffset);
-      yearHand.rotation.z = -state.year;
+      monthHand.rotation.z = -state.month;
       roleHand.rotation.z = -state.role;
       disc.rotation.z = state.disc;
       discAngle.value = state.disc;
@@ -430,7 +429,7 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
   function drawPrint(): CanvasTexture {
     const px = ctx.tier === 'high' ? 2048 : 1536;
     const { c, g } = canvasFor(px, DIAL_R);
-    const ink = '#ede8df';
+    const ink = '#e8eaec';
     const gilt = '#c8a24a';
     g.strokeStyle = ink;
     g.fillStyle = ink;
@@ -463,16 +462,7 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
     g.fillStyle = gilt;
     text(g, workshop.short.toUpperCase(), 0, -2.45, 1.15, "500 {s}px 'Bodoni Moda Variable'", 0, 0.28);
     g.fillStyle = ink;
-    text(
-      g,
-      `${workshop.calibre.toUpperCase()} · ${person.city.toUpperCase()}`,
-      0,
-      -3.42,
-      0.34,
-      "500 {s}px 'Geist Mono'",
-      0,
-      0.05,
-    );
+    text(g, person.city.toUpperCase(), 0, -3.42, 0.34, "500 {s}px 'Hanken Grotesk Variable'", 0, 0.05);
     // sub-dial scales
     const ticks = (cx: number, cy: number, count: number, from: number, span: number, major: number) => {
       for (let i = 0; i < count; i++) {
@@ -503,26 +493,26 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
         subSec.x + Math.cos(a) * 1.68,
         subSec.y + Math.sin(a) * 1.68,
         0.42,
-        "500 {s}px 'Geist Mono'",
+        "500 {s}px 'Hanken Grotesk Variable'",
       );
     }
-    const yCount = yMax - yMin + 1;
-    ticks(subYear.x, subYear.y, yCount, -0.75 * Math.PI, 1.5 * Math.PI, 1);
-    for (let y = yMin; y <= yMax; y++) {
-      const a = Math.PI / 2 - yearAngle(y);
+    ticks(subMonth.x, subMonth.y, 12, 0, TAU, 3);
+    for (const m of [3, 6, 9, 12]) {
+      const a = Math.PI / 2 - monthAngle(m);
       text(
         g,
-        `’${String(y).slice(2)}`,
-        subYear.x + Math.cos(a) * 1.68,
-        subYear.y + Math.sin(a) * 1.68,
+        MONTHS[m - 1][0].toUpperCase(),
+        subMonth.x + Math.cos(a) * 1.6,
+        subMonth.y + Math.sin(a) * 1.6,
         0.36,
-        "500 {s}px 'Geist Mono'",
+        "600 {s}px 'Hanken Grotesk Variable'",
+        0,
+        0.02,
       );
     }
-    text(g, 'YEAR', subYear.x, subYear.y - 1.05, 0.3, "600 {s}px 'Hanken Grotesk Variable'", 0, 0.06);
     roleMarks.forEach((mk, i) => {
       const a = Math.PI / 2 - (i / roleMarks.length) * TAU;
-      arcText(g, mk, subRole.x, subRole.y, 1.78, a, 0.34, "600 {s}px 'Geist Mono'", 0.02);
+      arcText(g, mk, subRole.x, subRole.y, 1.78, a, 0.34, "600 {s}px 'Hanken Grotesk Variable'", 0.02);
       g.lineWidth = 0.08;
       g.beginPath();
       g.moveTo(subRole.x + Math.cos(a) * 2.3, subRole.y + Math.sin(a) * 2.3);
@@ -537,12 +527,12 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
   function drawDisc(): CanvasTexture {
     const R = 12.7;
     const { c, g } = canvasFor(1536, R);
-    g.fillStyle = '#ede8df';
+    g.fillStyle = '#e8eaec';
     g.beginPath();
     g.arc(0, 0, R, 0, TAU);
     g.fill();
     g.fillStyle = '#0a0a0b';
-    [...featured.map((p) => p.client), workshop.calibre].forEach((name, i) => {
+    [...featured.map((p) => p.name), person.name].forEach((name, i) => {
       const at = Math.PI / 2 + i * (TAU / stops);
       const label = name.toUpperCase();
       // fit the name inside the window's arc
@@ -562,11 +552,6 @@ export async function createDial(ctx: WorldContext, model: MovementModel): Promi
         "600 {s}px 'Hanken Grotesk Variable'",
         size * 0.1,
       );
-      // the number, small, under the name
-      g.fillStyle = '#b3122e';
-      if (i < n)
-        arcText(g, String(i + 1).padStart(2, '0'), 0, 0, 10.62, at, 0.36, "500 {s}px 'Geist Mono'", 0.04);
-      g.fillStyle = '#0a0a0b';
     });
     const t = new CanvasTexture(c);
     t.colorSpace = SRGBColorSpace;

@@ -5,10 +5,8 @@ import { router } from '../core/router';
 
 export function initPowerReserve() {
   const nav = document.querySelector<HTMLElement>('.reserve')!;
-  const val = document.querySelector<HTMLElement>('[data-reserve-value]')!;
   const draw = (r: number) => {
     nav.style.setProperty('--reserve', r.toFixed(4));
-    val.textContent = String(Math.round(r * 100));
   };
   draw(store.get('powerReserve'));
   store.on('powerReserve', draw);

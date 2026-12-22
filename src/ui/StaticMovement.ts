@@ -19,7 +19,6 @@ import { CALIBRE_TRAIN } from '../mechanics/train';
 import { movement } from '../mechanics/sim';
 import { loop } from '../core/loop';
 import { store } from '../core/store';
-import { workshop } from '../content/site';
 
 const NS = 'http://www.w3.org/2000/svg';
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -138,7 +137,7 @@ export function mountStaticMovement(host: HTMLElement, view: 'plan' | 'escapemen
   }
   axes += centreLine(balance.x, balance.y, 5.4) + centreLine(pallet.x, pallet.y, 1.2);
 
-  // leaders: tooth counts and modules, as on a calibre drawing
+  // leaders: the names and tooth counts of the wheels
   const note = (id: string, dx: number, dy: number, text: string, anchor: 'start' | 'end' = 'start') => {
     const p = id === 'balance' ? balance : pos(id);
     const x2 = p.x + dx;
@@ -146,12 +145,12 @@ export function mountStaticMovement(host: HTMLElement, view: 'plan' | 'escapemen
     return `<path class="sm-leader" d="M${f(p.x)} ${f(-p.y)}L${f(x2)} ${f(-y2)}H${f(x2 + (anchor === 'start' ? 3.2 : -3.2))}"/><text class="sm-note" x="${f(x2 + (anchor === 'start' ? 0.3 : -0.3))}" y="${f(-y2 - 0.35)}" text-anchor="${anchor}">${text}</text>`;
   };
   const notes =
-    note('barrel', -8.4, 7.6, 'BARREL z84 m0.12', 'end') +
-    note('centre', -11.5, 2.4, 'CENTRE z80 m0.09', 'end') +
-    note('third', 10.6, 6.4, 'THIRD z75 m0.08') +
-    note('fourth', 8.2, 3.6, 'FOURTH z84 m0.07') +
-    note('escape', 9.6, -5.4, 'ESCAPE z20 · 4 Hz') +
-    note('balance', -9.6, -5.6, 'BALANCE Ø8.0 · 28 800 vph', 'end');
+    note('barrel', -8.4, 7.6, 'Barrel, 84 teeth', 'end') +
+    note('centre', -11.5, 2.4, 'Centre wheel, 80 teeth', 'end') +
+    note('third', 10.6, 6.4, 'Third wheel, 75 teeth') +
+    note('fourth', 8.2, 3.6, 'Fourth wheel, 84 teeth') +
+    note('escape', 9.6, -5.4, 'Escape wheel, 20 teeth') +
+    note('balance', -9.6, -5.6, 'Balance', 'end');
 
   const svg = document.createElementNS(NS, 'svg');
   const close = view === 'escapement';
@@ -159,11 +158,7 @@ export function mountStaticMovement(host: HTMLElement, view: 'plan' | 'escapemen
   svg.setAttribute('class', close ? 'static-movement static-movement--close' : 'static-movement');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
-  svg.innerHTML = `<g class="sm-body">${axes}${body}${rotors}${close ? '' : notes}</g>${
-    close
-      ? ''
-      : `<text class="sm-title" x="19" y="18" text-anchor="end">${workshop.calibre.toUpperCase()} · BRIDGES REMOVED</text>`
-  }`;
+  svg.innerHTML = `<g class="sm-body">${axes}${body}${rotors}${close ? '' : notes}</g>`;
   host.append(svg);
 
   for (const el of svg.querySelectorAll<SVGGElement>('[data-arbor]')) {

@@ -1,6 +1,6 @@
 /**
  * The project's watch, in dial-local millimetres (+z towards the viewer, +y to 12 o'clock):
- * the AR-01 case, an enamel guilloché dial cut with the project's pattern and tinted with its hue,
+ * the watch case, an enamel guilloché dial cut with the project's pattern and tinted with its hue,
  * pad print, applied gilt batons, Breguet hands in blued steel showing the visitor's time, small
  * seconds on the simulation's fourth wheel, and an engraved steel caseback.
  */
@@ -22,7 +22,7 @@ import {
   type Texture,
 } from 'three/webgpu';
 import type { Project } from '../../content/site';
-import { person, workshop } from '../../content/site';
+import { person, published } from '../../content/site';
 import { movement } from '../../mechanics/sim';
 import { circle, type Vec2 } from '../../mechanics/gearGen';
 import { azurage, enamelDial } from '../../materials/guilloche';
@@ -47,7 +47,7 @@ export interface Watch {
   dispose(): void;
 }
 
-export async function createWatch(ctx: WorldContext, p: Project, number: string): Promise<Watch> {
+export async function createWatch(ctx: WorldContext, p: Project): Promise<Watch> {
   const lib = ctx.materials;
   const group = new Group();
   group.name = 'calibre-watch';
@@ -74,16 +74,15 @@ export async function createWatch(ctx: WorldContext, p: Project, number: string)
 
   // ── caseback ────────────────────────────────────────────────────────────────────────────
   const engrave = { value: 0 };
-  const code = `${workshop.code}-${number}`;
-  const clientSize = Math.min(230, 1800 / (0.47 * Math.max(6, p.client.length)));
+  const nameSize = Math.min(230, 1800 / (0.47 * Math.max(6, p.name.length)));
   const map = await createEngravingMap([
-    { text: p.client, font: "italic 400 {s} 'Bodoni Moda Variable'", size: clientSize },
-    { text: `${code} · ${p.year}`, font: "500 {s} 'Geist Mono'", size: 108 },
+    { text: p.name, font: "italic 400 {s} 'Bodoni Moda Variable'", size: nameSize },
+    { text: published(p), font: "500 {s} 'Hanken Grotesk Variable'", size: 108 },
   ]);
   texs.push(map);
   const ring = drawCasebackRing(
     BACK_R,
-    `${workshop.name.toUpperCase()} · ${workshop.calibre.toUpperCase()} · ${person.city.toUpperCase()} ·`,
+    `${person.name.toUpperCase()} · ${person.city.toUpperCase()} ·`,
     13.05,
     0.7,
   );
@@ -154,10 +153,9 @@ export async function createWatch(ctx: WorldContext, p: Project, number: string)
   // pad print
   const printTex: CanvasTexture = drawPrint({
     R: DIAL_R,
-    client: p.client,
-    code,
-    workshop: workshop.short,
-    footer: `${p.category.toUpperCase()} · ${p.year}`,
+    name: p.name,
+    line: published(p).toUpperCase(),
+    footer: p.kind.toUpperCase(),
     sub: SUB,
     px: ctx.tier === 'high' ? 2048 : 1536,
   });

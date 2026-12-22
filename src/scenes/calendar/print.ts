@@ -7,7 +7,6 @@ import { CanvasTexture, SRGBColorSpace } from 'three/webgpu';
 export const FONTS = {
   bodoni: "600 {s}px 'Bodoni Moda Variable'",
   bodoniItalic: "italic 500 {s}px 'Bodoni Moda Variable'",
-  mono: "500 {s}px 'Geist Mono'",
   sans: "600 {s}px 'Hanken Grotesk Variable'",
 };
 

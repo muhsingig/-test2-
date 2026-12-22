@@ -3,7 +3,7 @@
  * house dial, the escapement, the archive's parts and the engraved portrait, all drawn as SVG from the
  * same data and tooth counts as the 3D scenes. Loaded only when there is no WebGPU or WebGL 2.
  */
-import { featured, person, projects, workshop, type Project } from '../content/site';
+import { featured, person, projects, published, workshop, type Project } from '../content/site';
 import { store } from '../core/store';
 import { drawPhoto, drawProfile } from '../materials/portraitArt';
 import {
@@ -24,10 +24,10 @@ const f = (v: number) => v.toFixed(2);
 
 // ── dials ────────────────────────────────────────────────────────────────────────────────────
 
-const dial = (id: string, o: Omit<DialSvgOptions, 'date' | 'workshop'>) =>
+const dial = (id: string, o: Omit<DialSvgOptions, 'date' | 'maker'>) =>
   dialSvg({
     ...o,
-    workshop: `${workshop.short} · ${person.city.toUpperCase()}`,
+    maker: workshop.short,
     date: new Date(),
   }).replaceAll('cs-fb', id);
 
@@ -41,16 +41,16 @@ function dials() {
         pattern: p.guillochePattern,
         hue: p.accentHue,
         seed: p.coverSeed,
-        client: p.client,
-        code: `${workshop.code}-${String(projects.indexOf(p) + 1).padStart(2, '0')}`,
+        name: p.name,
+        line: published(p),
       });
     if (house)
       house.innerHTML = dial('st-house', {
         pattern: 'barleycorn',
         hue: 215,
         seed: 1,
-        client: workshop.short,
-        code: workshop.code,
+        name: person.name,
+        line: person.city,
       });
   };
   draw();

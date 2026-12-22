@@ -15,17 +15,17 @@ npm install
 npm run dev          # http://localhost:5188
 ```
 
-| Task | Command |
-| --- | --- |
-| Typecheck | `npm run typecheck` |
-| Lint | `npm run lint` |
-| Unit tests (mechanics, layouts) | `npm test` |
-| Production build | `npm run build` → `dist/` |
-| Preview the build | `npm run preview` (http://localhost:4188) |
-| End-to-end tests | `npm run test:e2e` (builds and previews by itself; WebGPU, WebGL 2 and static, in installed Chrome) |
-| Screenshots of every section, 3 viewports × 3 backends | `npm run preview`, then `npm run shots` → `shots/` |
-| Frame times per section | `npm run preview`, then `node scripts/perf.mjs --capped=1` (what a visitor gets) or `--tier=high` (uncapped) |
-| Open Graph image from a real render | `npm run preview`, then `npm run og` → `public/og.png` |
+| Task                                                   | Command                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Typecheck                                              | `npm run typecheck`                                                                                          |
+| Lint                                                   | `npm run lint`                                                                                               |
+| Unit tests (mechanics, layouts)                        | `npm test`                                                                                                   |
+| Production build                                       | `npm run build` → `dist/`                                                                                    |
+| Preview the build                                      | `npm run preview` (http://localhost:4188)                                                                    |
+| End-to-end tests                                       | `npm run test:e2e` (builds and previews by itself; WebGPU, WebGL 2 and static, in installed Chrome)          |
+| Screenshots of every section, 3 viewports × 3 backends | `npm run preview`, then `npm run shots` → `shots/`                                                           |
+| Frame times per section                                | `npm run preview`, then `node scripts/perf.mjs --capped=1` (what a visitor gets) or `--tier=high` (uncapped) |
+| Open Graph image from a real render                    | `npm run preview`, then `npm run og` → `public/og.png`                                                       |
 
 Without Chrome installed, run `npx playwright install chromium` once and set `PW_CHANNEL=` (empty):
 the bundled browser draws in software and has no WebGPU, so add `--project=webgl --project=static`.
@@ -45,46 +45,43 @@ Debug query parameters:
 All copy and data live in one file: **`src/content/site.ts`**. Each block is commented, so you can
 edit it without touching any other code:
 
-- `person`, `workshop`: name, role, city, time zone, email, socials, the workshop and calibre name.
-- `projects`: the 12 projects. `featured: true` puts a project on the complications wheel (keep it
-  at 6). Each project has a client, title, year, role, a short `roleMark` (2–6 capitals printed on
-  the dial), a summary, `stack` (ids from `stack`), metrics, specs, components, assembly notes, a
-  guilloché pattern (`barleycorn`, `sunburst`, `wave` or `basket`), an enamel hue (0–360) and the
-  part that stands for it in the archive tray.
-- `drawings` (in a project): what is engraved on its three plaques, one per `gallery` caption. The
-  names are the subjects in `src/scenes/calibre/engravings.ts`; leave it out for plain enamel.
-- `url` (in a project, optional): the address of the live work. It adds a link to the case study.
-- `navigation`: the links at the top of every page.
-- `stack`: the technologies in the gear train. `weight` (1–5) sets the size of each gear.
-- `timeline`: the milestones on the perpetual calendar.
-- `services`, `manifesto`, `about`, `contact`: everything else you can read on the page.
+- `person`: name, role, city, time zone, GitHub address. Fill in `email` and every contact link
+  becomes that address.
+- `projects`: the 12 projects. `featured: true` puts a project on the wheel of selected work (keep it
+  at 6). Each one has a name, a kind ("car rental site"), the month it was published, a category, a
+  summary, two paragraphs, `stack` (ids from `tools`), `shots`, a link to the code and, if there is
+  one, to the live site. A guilloché pattern (`barleycorn`, `sunburst`, `wave` or `basket`), an enamel
+  hue (0–360) and a watch part give it its look.
+- `tools`: the technologies in the gear train. The size of each gear comes from the number of
+  projects that use it.
+- `timeline`: the dates on the perpetual calendar.
+- `escapement`, `services`, `about`, `contact`, `navigation`: everything else you can read on the page.
 
-Fictional clients only: never use a real brand.
+The person is invented; the projects are real. Describe only what a repository really contains, and
+add no clients, results or numbers that cannot be checked there.
 
-## Real images (optional)
+## Pictures
 
-Everything is procedural by default. You can add photographs:
+- `public/calibres/<slug>/` holds the screenshots named in a project's `shots`, 1200 × 900 JPEG. The
+  first is the cover. A project with no `shots` has no picture section.
+- `public/portrait.jpg` (optional) becomes the source for the line-engraved portrait in the About
+  section (a square, evenly lit head-and-shoulders crop works best).
 
-- `public/portrait.jpg` becomes the source for the line-engraved portrait in the calendar section
-  (a square, evenly lit head-and-shoulders crop works best).
-- `public/calibres/<slug>/cover.jpg` replaces the generated enamel plaque on that project's calibre
-  sheet (`<slug>` is the project's `slug` in `site.ts`; 1600 × 1000 or larger).
-
-The build detects them automatically; no code change is needed.
+The build detects the portrait by itself.
 
 ## Palette and type
 
-| Token | Hex | Use |
-| --- | --- | --- |
-| Velvet | `#0A0A0B` | the studio background |
-| Rhodium | `#C9CDD2` | text, plates, bridges |
-| Gilt | `#C8A24A` | accents, wheels, the engraving fill |
-| Ruby | `#B3122E` | jewels, numbers on the date disc |
-| Blued | `#1F3B73 → #4B67B5` | screws, hands, hairspring |
-| Lume | `#DDF5C8` | the finale |
-| Paper | `#EDE8DF` | the calibre sheets |
+| Token   | Hex                 | Use                                 |
+| ------- | ------------------- | ----------------------------------- |
+| Velvet  | `#0A0A0B`           | the studio background               |
+| Rhodium | `#C9CDD2`           | text, plates, bridges               |
+| Gilt    | `#C8A24A`           | accents, wheels, the engraving fill |
+| Ruby    | `#B3122E`           | jewels                              |
+| Blued   | `#1F3B73 → #4B67B5` | screws, hands, hairspring           |
+| Lume    | `#DDF5C8`           | the finale                          |
+| Paper   | `#E8EAEC`           | the project pages, printed dials    |
 
-Bodoni Moda (display), Hanken Grotesk (text), Geist Mono (figures and labels), all self-hosted via
+Bodoni Moda (headings) and Hanken Grotesk (everything else), both self-hosted via
 Fontsource. The only eases are the `detent`, `ratchet` and `settle` curves in `src/core/eases.ts`.
 
 ## Deploy

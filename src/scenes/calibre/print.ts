@@ -92,7 +92,6 @@ export function arcText(
 export const FONTS = {
   display: "500 {s}px 'Bodoni Moda Variable'",
   displayItalic: "italic 400 {s}px 'Bodoni Moda Variable'",
-  mono: "500 {s}px 'Geist Mono'",
   body: "600 {s}px 'Hanken Grotesk Variable'",
 };
 
@@ -102,19 +101,20 @@ export async function loadFonts() {
 
 export interface PrintSpec {
   R: number;
-  client: string;
-  code: string;
-  workshop: string;
+  /** under 12 */
+  name: string;
+  /** when it was published */
+  line: string;
+  /** on the arc above 6 */
   footer: string;
   sub: { x: number; y: number; r: number };
   px: number;
 }
 
-/** pad print: railway minute track, client name, calibre number, small-seconds scale */
+/** pad print: railway minute track, project name, date, small-seconds scale */
 export function drawPrint(o: PrintSpec): CanvasTexture {
   const { c, g } = canvasFor(o.px, o.R);
-  const ink = '#ede8df';
-  const gilt = '#c8a24a';
+  const ink = '#e8eaec';
   g.strokeStyle = ink;
   g.fillStyle = ink;
   g.lineWidth = 0.045;
@@ -138,24 +138,21 @@ export function drawPrint(o: PrintSpec): CanvasTexture {
       g.fill();
     }
   }
-  // client name: fit to the space under 12; a hairline of shadow lifts the pad print off the
+  // project name: fit to the space under 12; a hairline of shadow lifts the pad print off the
   // enamel (the canvas is scaled 1/50, so the blur is in canvas pixels)
   g.save();
   g.shadowColor = 'rgba(4, 12, 10, 0.75)';
   g.shadowBlur = 3;
-  g.fillStyle = gilt;
-  const name = o.client.toUpperCase();
+  const name = o.name.toUpperCase();
   let size = 1.05;
   const maxW = 13.2;
-  const w = measure(g, name, size, FONTS.display, size * 0.22);
+  const w = measure(g, name, size, FONTS.body, size * 0.12);
   if (w > maxW) size *= maxW / w;
-  text(g, name, 0, 6.0, size, FONTS.display, 0, size * 0.22);
-  g.fillStyle = ink;
-  text(g, o.code, 0, 4.55, 0.48, FONTS.mono, 0, 0.08);
-  text(g, o.workshop, 0, 3.75, 0.3, FONTS.body, 0, 0.09);
+  text(g, name, 0, 6.0, size, FONTS.body, 0, size * 0.12);
+  text(g, o.line, 0, 4.55, 0.56, FONTS.body, 0, 0.08);
   g.restore();
   // footer on the arc above 6, under the small seconds
-  arcText(g, o.footer, 12.1, -Math.PI / 2, 0.32, FONTS.mono, 0.05, false);
+  arcText(g, o.footer, 12.1, -Math.PI / 2, 0.42, FONTS.body, 0.05, false);
   // small seconds scale
   const { x, y } = o.sub;
   g.strokeStyle = '#1d1f22';
@@ -177,7 +174,7 @@ export function drawPrint(o: PrintSpec): CanvasTexture {
     ['45', 45],
   ] as const) {
     const a = Math.PI / 2 - (i / 60) * TAU;
-    text(g, s, x + Math.cos(a) * (o.sub.r - 1.15), y + Math.sin(a) * (o.sub.r - 1.15), 0.42, FONTS.mono);
+    text(g, s, x + Math.cos(a) * (o.sub.r - 1.15), y + Math.sin(a) * (o.sub.r - 1.15), 0.42, FONTS.body);
   }
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;

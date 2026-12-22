@@ -3,7 +3,7 @@
  * Banknote line engraving. A portrait is cut as parallel lines whose WIDTH follows luminance (the
  * graver goes deeper, the line gets wider): one family of near-horizontal lines bent into relief by
  * the blurred luminance, a second, diagonal family crossing it only in the highlights, a double oval
- * cartouche around it. Paper ink (#EDE8DF) on velvet.
+ * cartouche around it. Paper ink (#E8EAEC) on velvet.
  *
  * Graver reveal: an engraving machine cuts the lines one after another from the top, each line from
  * left to right, with a hot burr at the cutting point; the crossing lines are cut in a second pass.
@@ -42,7 +42,7 @@ export interface LineEngravingOptions {
   lines: { value: number };
 }
 
-const PAPER = 0xede8df;
+const PAPER = 0xe8eaec;
 
 export function lineEngraving(map: CanvasTexture, o: LineEngravingOptions) {
   const m = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });

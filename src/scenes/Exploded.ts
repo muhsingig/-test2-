@@ -12,7 +12,7 @@ import { BARREL_TURNS, KEYLESS_RATIO } from '../mechanics/mainspring';
 import { ESCAPE_TEETH } from '../mechanics/escapement';
 import { store } from '../core/store';
 import { crownRoll } from '../ui/CrownControl';
-import { person, workshop } from '../content/site';
+import { person } from '../content/site';
 import { breathe } from '../core/breathe';
 import { createEngravingMap } from '../materials/engraving';
 import { rhodium } from '../materials/rhodium';
@@ -20,7 +20,6 @@ import { buildMovement, type MovementModel } from './movement/model';
 import { createDial, type Dial } from './Complications';
 import { createCase, type Case } from './Crown';
 import { escapementShot } from './Escapement';
-import { heroReadout } from '../sections/hero';
 import type { Anchor, SceneModule, WorldContext } from './types';
 
 const TAU = Math.PI * 2;
@@ -93,8 +92,8 @@ export default function create(): SceneModule {
       const map = await createEngravingMap([
         { text: person.name, font: "italic 400 {s} 'Bodoni Moda Variable'", size: 250 },
         {
-          text: `${workshop.calibre.toUpperCase()} · ${person.city.toUpperCase()}`,
-          font: "500 {s} 'Geist Mono'",
+          text: person.city.toUpperCase(),
+          font: "500 {s} 'Hanken Grotesk Variable'",
           size: 64,
         },
       ]);
@@ -129,7 +128,6 @@ export default function create(): SceneModule {
       await breathe();
       kase = createCase(ctx);
       model.root.add(kase.group);
-      heroReadout.placedAt = model.parts.map((part) => part.t1);
       ctx.scene.add(group);
     },
     update(ctx: WorldContext, dt, t) {

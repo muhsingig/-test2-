@@ -21,7 +21,6 @@ html.lenis body {
 }
 
 body {
-  /* the mono ships in two weights: never smear a third */
   font-synthesis-weight: none;
   margin: 0;
   font-family: var(--f-body);
@@ -42,6 +41,7 @@ html.is-loading body {
 h1,
 h2,
 h3,
+h4,
 p,
 ol,
 ul,
@@ -49,6 +49,11 @@ dl,
 dd,
 figure {
   margin: 0;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 ol,
 ul {
@@ -114,73 +119,44 @@ main:focus {
 }
 
 /* ── type primitives ─────────────────────────────────────────────────────────── */
-.eng-label {
-  font-family: var(--f-body);
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--rhodium-dim);
-  display: flex;
-  align-items: baseline;
-  gap: 0.9em;
-}
-.eng-label__index {
-  font-family: var(--f-mono);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--gilt);
-}
 
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.6em;
   min-height: 2.75rem;
-  padding: 0.7rem 1.25rem;
-  font-size: var(--t-label);
+  padding: 0.6rem 1.25rem;
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  line-height: 1.25;
   transition:
     color 0.2s linear,
-    background-color 0.2s linear,
-    border-color 0.2s linear;
+    background-color 0.2s linear;
 }
-.btn--line {
-  border: 1px solid var(--gilt);
-  color: var(--gilt);
-}
-.btn--line:hover {
-  background: var(--gilt);
+.btn--main {
   color: var(--velvet);
+  background: var(--gilt);
+}
+.btn--main:hover {
+  background: var(--rhodium);
+}
+.btn:active {
+  transform: translateY(1px);
 }
 .btn--quiet {
-  color: var(--rhodium-dim);
-  border: 1px solid transparent;
+  color: var(--rhodium);
+  background: var(--velvet-3);
 }
 .btn--quiet:hover {
-  color: var(--rhodium);
-  border-color: var(--hairline-strong);
+  background: #2a2a2f;
 }
 
-.link-arrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75em;
-  font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gilt);
-  padding: 0.6rem 0;
-  border-bottom: 1px solid currentColor;
+/* a link inside or beside text */
+.link {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
 }
-.link-arrow span {
-  transition: transform 0.35s var(--e-detent);
-}
-.link-arrow:hover span {
-  transform: translateX(0.35em);
+.link:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* ── skip link + focus bracket ───────────────────────────────────────────────── */
@@ -192,10 +168,7 @@ main:focus {
   padding: 0.75rem 1.1rem;
   background: var(--paper);
   color: var(--ink);
-  font-size: var(--t-label);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-weight: 600;
   transform: translateY(-200%);
 }
 .skip-link:focus {
@@ -203,7 +176,7 @@ main:focus {
 }
 
 :focus-visible {
-  outline: 1px solid var(--gilt);
+  outline: 2px solid var(--gilt);
   outline-offset: 5px;
 }
 html.has-bracket :focus-visible {
@@ -330,7 +303,7 @@ html.has-world .crown-ctl__cue {
   transform: translateY(-50%);
   pointer-events: none;
 }
-/* there is no room beside the dial on narrow screens: the numerals below do the job */
+/* there is no room beside the dial on narrow screens: the names below do the job */
 @media (max-width: 900px) {
   html.has-world .crown-ctl--dial .crown-ctl__cue {
     display: none;
@@ -369,30 +342,16 @@ html.has-world .crown-ctl__cue {
   align-items: baseline;
   gap: 0.75rem 2.5rem;
   padding: 2.5rem var(--gutter) 2.25rem;
-  font-size: var(--t-label);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--rhodium-mute);
-  border-top: 1px solid var(--hairline);
   background: var(--velvet);
 }
 
-.colophon ul {
-  display: flex;
-  gap: 1.4rem;
-}
 .colophon a {
   display: inline-block;
   padding: 0.6rem 0;
-  color: var(--rhodium-dim);
+  color: var(--gilt);
 }
 .colophon a:hover {
   color: var(--rhodium);
-}
-.colophon__email {
-  text-transform: none;
-  letter-spacing: 0.04em;
-  font-family: var(--f-mono);
 }
 
 /* ── view transitions (route changes) ────────────────────────────────────────── */

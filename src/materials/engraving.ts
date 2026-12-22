@@ -42,7 +42,7 @@ export async function createEngravingMap(
     for (const ch of l.text) {
       const cw = mc.measureText(ch).width;
       if (ch.trim()) glyphs.push({ ch, x, y: base, font: mc.font, w: cw });
-      x += cw + (l.font.includes('Mono') ? 0 : l.size * 0.02);
+      x += cw + l.size * 0.02;
     }
     y += l.size * 1.05;
   }

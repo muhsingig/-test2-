@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * The steel caseback: circular-satin centre, polished rim carrying the factory legend, and the
- * project's own engraving (client + calibre number) cut live by a graver: `progress` 0 → 1 walks
+ * project's own engraving (name + date) cut live by a graver: `progress` 0 → 1 walks
  * the graver-order field of the generated engraving map, leaving gilt-filled grooves behind it.
  *
  * The caseback is seen from behind, so every lookup mirrors x to read the right way round.

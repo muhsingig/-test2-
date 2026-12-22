@@ -5,17 +5,17 @@ architecture, the mechanics model and the section checklist before changing anyt
 
 ## Commands
 
-| Task | Command |
-| --- | --- |
-| Dev server | `npm run dev` (http://localhost:5188) |
-| Typecheck | `npm run typecheck` |
-| Lint | `npm run lint` |
-| Unit tests (mechanics) | `npm test` |
-| Production build | `npm run build` then `npm run preview` (http://localhost:4188) |
-| E2E tests | `npm run test:e2e` (builds + previews automatically) |
-| Screenshots of every section | `npm run shots` (needs `npm run preview` running) |
-| Frame times per section | `node scripts/perf.mjs --tier=high` (needs `npm run preview` running) |
-| Open Graph image | `npm run og` (needs `npm run preview` running) |
+| Task                         | Command                                                               |
+| ---------------------------- | --------------------------------------------------------------------- |
+| Dev server                   | `npm run dev` (http://localhost:5188)                                 |
+| Typecheck                    | `npm run typecheck`                                                   |
+| Lint                         | `npm run lint`                                                        |
+| Unit tests (mechanics)       | `npm test`                                                            |
+| Production build             | `npm run build` then `npm run preview` (http://localhost:4188)        |
+| E2E tests                    | `npm run test:e2e` (builds + previews automatically)                  |
+| Screenshots of every section | `npm run shots` (needs `npm run preview` running)                     |
+| Frame times per section      | `node scripts/perf.mjs --tier=high` (needs `npm run preview` running) |
+| Open Graph image             | `npm run og` (needs `npm run preview` running)                        |
 
 Debug query params: `?backend=webgl` forces the WebGL2 backend, `?backend=none` forces the static
 fallback, `?tier=low|phone|mid|high` pins the quality tier, `?skip` skips the loader, `?section=<id>` jumps,
@@ -43,7 +43,8 @@ fallback, `?tier=low|phone|mid|high` pins the quality tier, `?skip` skips the lo
 - **Reduced motion** (`store.reducedMotion`) must be honoured by every module: no camera flights, no
   DOF pulls, no jumps (crossfade), words appear at once.
 - No image textures and no HDR files. Everything is procedural (TSL nodes, generated canvases).
-  Optional real images: `/public/calibres/<slug>/cover.jpg`, `/public/portrait.jpg`.
+  Real screenshots of the projects sit in the HTML, from `/public/calibres/<slug>/`; optional
+  `/public/portrait.jpg`.
 
 ## Code style
 
@@ -52,15 +53,18 @@ fallback, `?tier=low|phone|mid|high` pins the quality tier, `?skip` skips the lo
 - Motion: only the `detent`, `ratchet`, `settle` CustomEases from `src/core/eases.ts` (plus
   linear/none). No generic fade-up-on-scroll. Every reveal needs a mechanical reason.
 - CSS: tokens in `src/styles/tokens.css`; one file per section in `src/styles/sections/`.
-- Copy lives only in `src/content/site.ts`.
+- Copy lives only in `src/content/site.ts`. The person is invented, the projects are real: no invented
+  clients, results or quotes.
+- Two typefaces, Bodoni Moda and Hanken Grotesk. No monospace, no small capital labels above headings,
+  no 01/02/03 numbering, no hairline dividers. Lettering printed on the watch itself is exempt.
 
 ## Palette
 
 Velvet `#0A0A0B` · Rhodium `#C9CDD2` · Gilt `#C8A24A` · Ruby `#B3122E` · Blued `#1F3B73→#4B67B5` ·
-Lume `#DDF5C8` · Paper `#EDE8DF`.
+Lume `#DDF5C8` · Paper `#E8EAEC`.
 
 ## Banned
 
 Purple/blue gradients, glassmorphism, bento grids, blobs, generic particles, typewriter effects,
 emoji, icon packs, Inter/Poppins, skill bars, spinning globes, lorem ipsum, stock images, real watch
-brands, real client brands.
+brands.

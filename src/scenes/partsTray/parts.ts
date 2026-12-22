@@ -1,6 +1,6 @@
 /**
  * The loose parts of the tray: one tiny procedural component per project, built in millimetres
- * from the same generators as calibre AR-01 (gearGen tooth profiles, crossings, the club-tooth
+ * from the same generators as the watch (gearGen tooth profiles, crossings, the club-tooth
  * escape wheel family), then normalised so every part fits a unit disc lying on z = 0.
  *
  * Each part is laid the way it would rest on velvet: wheels, bridges and springs flat; screws and

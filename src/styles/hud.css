@@ -14,7 +14,7 @@
 .hud > * {
   pointer-events: auto;
 }
-/* a velvet scrim so content scrolling under the HUD never collides with it */
+/* a scrim so content scrolling under the HUD never collides with it */
 .hud::before {
   content: '';
   position: absolute;
@@ -24,32 +24,20 @@
   background: linear-gradient(to bottom, rgb(10 10 11 / 0.98), rgb(10 10 11 / 0.97) 72%, rgb(10 10 11 / 0));
 }
 html.on-paper .hud::before {
-  background: linear-gradient(
-    to bottom,
-    rgb(237 232 223 / 0.98),
-    rgb(237 232 223 / 0.97) 72%,
-    rgb(237 232 223 / 0)
-  );
+  bottom: 0;
+  background: var(--paper);
 }
 html.is-wound .hud::before {
   opacity: 0;
 }
-.hud__workshop-short {
-  display: none;
-}
-@media (max-width: 900px) {
-  .hud__workshop-long {
-    display: none;
-  }
-  .hud__workshop-short {
-    display: inline;
-  }
-}
-.hud__mark {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.hud__home {
   justify-self: start;
+  display: grid;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .hud__nav ul {
   display: flex;
@@ -60,47 +48,17 @@ html.is-wound .hud::before {
   place-items: center;
   min-height: 2.75rem;
   padding: 0 0.9rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--rhodium-dim);
+  font-size: 1rem;
+  color: var(--rhodium);
 }
 .hud__nav a:hover,
 .hud__nav a[aria-current='true'] {
-  color: var(--rhodium);
+  text-decoration: underline 2px var(--gilt);
+  text-underline-offset: 0.45em;
 }
 .hud__nav a[aria-current='true'] {
   text-decoration: underline 1px var(--gilt);
   text-underline-offset: 0.6em;
-}
-.hud__workshop {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--rhodium);
-}
-.hud__section {
-  display: flex;
-  gap: 0.8rem;
-  align-items: baseline;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--rhodium-dim);
-  overflow: hidden;
-  height: 1.2em;
-  pointer-events: none;
-}
-.hud__section [data-hud-index] {
-  font-family: var(--f-mono);
-  color: var(--gilt);
-  letter-spacing: 0.06em;
-}
-.hud__section [data-hud-label] {
-  display: inline-block;
 }
 .hud__right {
   justify-self: end;
@@ -113,22 +71,17 @@ html.is-wound .hud::before {
   gap: 0.25rem;
 }
 .toggle {
-  font-size: var(--t-micro);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--rhodium-dim);
-  padding: 0.75rem 0.6rem;
+  font-size: 1rem;
+  color: var(--rhodium);
+  padding: 0.6rem;
   min-height: 2.75rem;
+  white-space: nowrap;
 }
 .toggle:hover {
   color: var(--rhodium);
 }
 .toggle__state {
-  font-family: var(--f-mono);
-  letter-spacing: 0.04em;
   color: var(--rhodium-mute);
-  margin-left: 0.3em;
 }
 .toggle[aria-pressed='true'] .toggle__state {
   color: var(--gilt);
@@ -181,8 +134,7 @@ html.is-wound .hud::before {
 }
 
 /* paper routes flip the HUD ink */
-html.on-paper .hud__workshop,
-html.on-paper .hud__section,
+html.on-paper .hud__home,
 html.on-paper .toggle {
   color: var(--ink);
 }
@@ -191,9 +143,6 @@ html.on-paper .hud__nav a {
 }
 html.on-paper .toggle__state {
   color: var(--ink-mute);
-}
-html.on-paper .hud__section [data-hud-index] {
-  color: #7a5f22;
 }
 html.on-paper .mw__dial {
   fill: var(--paper-2);
@@ -216,25 +165,14 @@ html.on-paper .mw__case {
   width: var(--reserve-w);
   height: min(56vh, 30rem);
   display: grid;
-  grid-template-rows: auto 1fr auto;
   justify-items: end;
   padding-right: calc(var(--gutter) * 0.55);
-}
-.reserve__title {
-  font-size: var(--t-micro);
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  text-align: right;
-  color: var(--rhodium-mute);
-  line-height: 1.35;
-  margin-bottom: 0.9rem;
 }
 .reserve__gauge {
   position: absolute;
   right: calc(var(--gutter) * 0.55);
-  top: 2.6rem;
-  bottom: 2rem;
+  top: 0;
+  bottom: 0;
   width: 1.75rem;
 }
 .reserve__gauge svg {
@@ -270,7 +208,6 @@ html.on-paper .mw__case {
 }
 .reserve__stops {
   position: relative;
-  grid-row: 2;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -299,10 +236,9 @@ html.on-paper .mw__case {
 .reserve__name {
   position: absolute;
   right: 2.1rem;
-  font-size: var(--t-micro);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  background: var(--velvet-3);
+  font-size: 1rem;
   white-space: nowrap;
   opacity: 0;
   transform: translateX(0.4rem);
@@ -317,13 +253,6 @@ html.on-paper .mw__case {
 }
 .reserve__stop[aria-current='true'] {
   color: var(--rhodium);
-}
-.reserve__value {
-  grid-row: 3;
-  font-family: var(--f-mono);
-  font-size: var(--t-micro);
-  color: var(--gilt);
-  margin-top: 0.75rem;
 }
 html.on-paper .reserve {
   display: none;
@@ -354,15 +283,7 @@ html.on-paper .reserve {
 .tg {
   position: relative;
   aspect-ratio: 600 / 220;
-  border: 1px solid var(--hairline-strong);
-  background: #0c0e0c;
-}
-.tg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
-  pointer-events: none;
+  background: var(--velvet-2);
 }
 .tg__screen {
   width: 100%;
@@ -379,39 +300,8 @@ html.on-paper .reserve {
 .tg__trace circle {
   fill: var(--lume);
 }
-.tg__readouts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-}
-.tg__readouts div {
-  padding: 0.85rem 0;
-  display: grid;
-  gap: 0.25rem;
-}
-.tg__readouts div + div {
-  padding-left: 1rem;
-  border-left: 1px solid var(--hairline);
-}
-.tg__readouts dt {
-  font-size: var(--t-micro);
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--rhodium-mute);
-}
-.tg__readouts dd {
-  font-family: var(--f-mono);
-  font-size: clamp(0.95rem, 0.8rem + 0.5vw, 1.25rem);
-  font-variant-numeric: tabular-nums;
-  color: var(--lume);
-}
 .loader__status {
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  color: var(--rhodium-dim);
-  min-height: 1.2em;
+  min-height: 1.6em;
 }
 .loader__actions {
   display: flex;
@@ -420,18 +310,6 @@ html.on-paper .reserve {
 }
 .loader.is-leaving {
   pointer-events: none;
-}
-@media (max-width: 560px) {
-  .tg__readouts {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .tg__readouts div:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .tg__readouts div:nth-child(n + 3) {
-    border-top: 1px solid var(--hairline);
-  }
 }
 
 /* ── tweezers cursor + loupe ─────────────────────────────────────────────────── */
@@ -511,25 +389,16 @@ html.has-cursor [role='slider'] {
   bottom: -2.1rem;
   left: 50%;
   transform: translateX(-50%);
-  font-family: var(--f-mono);
   font-size: var(--t-micro);
-  color: var(--rhodium-dim);
+  color: var(--rhodium);
 }
 
 @media (max-width: 720px) {
   .hud {
     grid-template-columns: 1fr auto;
   }
-  .hud__workshop {
-    font-size: var(--t-micro);
-    max-width: 11rem;
-  }
-  .hud__section {
-    display: none;
-  }
   .toggles .toggle {
     padding: 0.75rem 0.4rem;
-    font-size: var(--t-micro);
   }
   .miniwatch {
     width: 2.1rem;
@@ -539,9 +408,7 @@ html.has-cursor [role='slider'] {
     height: 40vh;
     padding-right: 0.35rem;
   }
-  .reserve__title,
-  .reserve__name,
-  .reserve__value {
+  .reserve__name {
     display: none;
   }
   .reserve__gauge {
@@ -585,22 +452,15 @@ html.has-cursor [role='slider'] {
     text-decoration: line-through 1px;
     opacity: 0.75;
   }
+  .hud__home,
   .hud__nav a,
   .hud .toggle {
-    letter-spacing: 0.1em;
-    padding-inline: 0.45rem;
+    font-size: 0.9375rem;
   }
-  .hud__section {
-    letter-spacing: 0.1em;
-    gap: 0.5rem;
+  .hud__nav a,
+  .hud .toggle {
+    padding-inline: 0.4rem;
   }
-}
-
-.hud__section {
-  transition: opacity 0.2s linear;
-}
-.hud__section.is-shut {
-  opacity: 0;
 }
 
 /* tablet: one line each */
@@ -613,6 +473,5 @@ html.has-cursor [role='slider'] {
   }
   .hud__nav a {
     padding-inline: 0.6rem;
-    letter-spacing: 0.14em;
   }
 }

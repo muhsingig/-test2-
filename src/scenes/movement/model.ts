@@ -1,5 +1,5 @@
 /**
- * Procedural model of calibre AR-01, built from the same tooth-count graph the simulation uses.
+ * Procedural model of the watch, built from the same tooth-count graph the simulation uses.
  * Units: millimetres, movement centred on the centre (minutes) arbor, bridge side = +z.
  */
 import { breathe } from '../../core/breathe';

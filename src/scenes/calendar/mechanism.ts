@@ -30,7 +30,7 @@ import {
 } from 'three/webgpu';
 import { abs, atan, color, float, fract, fwidth, length, mix, sin, smoothstep, uv, vec2 } from 'three/tsl';
 import { EASE } from '../../core/eases';
-import { about, calendarCopy, workshop } from '../../content/site';
+import { calendarCopy, workshop } from '../../content/site';
 import { perturbedNormal } from '../../materials/finishes/common';
 import { discSteps, jumpAngle, jumpSteps, type CalDate, type DiscSteps } from '../../sections/calendarState';
 import { FONTS, sheet, text, toTexture } from './print';
@@ -40,7 +40,7 @@ type N = any;
 type P = [number, number];
 const TAU = Math.PI * 2;
 const INK = '#17171a';
-const PAPER = '#ede8df';
+const PAPER = '#e8eaec';
 const GILT = '#c8a24a';
 const RUBY = '#b3122e';
 
@@ -247,8 +247,7 @@ export async function buildMechanism(ctx: WorldContext, start: CalDate): Promise
     text(g, workshop.short, 0, 2.2, 9.5, FONTS.bodoni, 0, 1.6);
     g.fillStyle = PAPER;
     g.globalAlpha = 0.8;
-    text(g, about.label.toUpperCase(), 0, -8.4, 2.5, FONTS.mono, 0, 0.5);
-    text(g, workshop.code, 0, -13.4, 2.5, FONTS.mono, 0, 0.5);
+    text(g, calendarCopy.plate, 0, -8.4, 2.5, FONTS.sans, 0, 0.5);
     g.globalAlpha = 1;
     const tex = toTexture(c);
     texs.push(tex);
@@ -313,7 +312,7 @@ export async function buildMechanism(ctx: WorldContext, start: CalDate): Promise
       DATE_RING.read,
       (g, i, x, y, rot) => {
         g.fillStyle = INK;
-        text(g, String(i + 1), x, y, 10, FONTS.mono, rot, -0.3);
+        text(g, String(i + 1), x, y, 10, FONTS.sans, rot, -0.3);
       },
       0,
       hi ? 2048 : 1536,
@@ -333,7 +332,7 @@ export async function buildMechanism(ctx: WorldContext, start: CalDate): Promise
       MONTH_DISC.read,
       (g, i, x, y, rot) => {
         g.fillStyle = INK;
-        text(g, names[i], x, y, 8.2, FONTS.mono, rot, 0.5);
+        text(g, names[i], x, y, 8.2, FONTS.sans, rot, 0.5);
       },
       Math.PI,
       1024,
@@ -353,7 +352,7 @@ export async function buildMechanism(ctx: WorldContext, start: CalDate): Promise
         DIGIT.read,
         (g, i, x, y, rot) => {
           g.fillStyle = INK;
-          text(g, String(i), x, y, 9.5, FONTS.mono, rot);
+          text(g, String(i), x, y, 9.5, FONTS.sans, rot);
         },
         at,
         768,
@@ -373,8 +372,8 @@ export async function buildMechanism(ctx: WorldContext, start: CalDate): Promise
     g.fillStyle = PAPER;
     g.fillRect(-11, -11, 22, 22);
     g.fillStyle = INK;
-    text(g, String(Math.floor(start.year / 100) % 10), 5.5, 0, 9.5, FONTS.mono);
-    text(g, String(Math.floor(start.year / 1000)), -4.5, 0, 9.5, FONTS.mono);
+    text(g, String(Math.floor(start.year / 100) % 10), 5.5, 0, 9.5, FONTS.sans);
+    text(g, String(Math.floor(start.year / 1000)), -4.5, 0, 9.5, FONTS.sans);
     const t = toTexture(c);
     texs.push(t);
     const cent = new Mesh(keep(new PlaneGeometry(22, 22)), paperMat(t));
@@ -390,7 +389,7 @@ export async function buildMechanism(ctx: WorldContext, start: CalDate): Promise
       LEAP_DISC.read,
       (g, i, x, y, rot) => {
         g.fillStyle = i === 0 ? RUBY : INK;
-        text(g, i === 0 ? 'L' : String(i), x, y, 6.6, i === 0 ? FONTS.bodoni : FONTS.mono, rot);
+        text(g, i === 0 ? 'L' : String(i), x, y, 6.6, i === 0 ? FONTS.bodoni : FONTS.sans, rot);
       },
       Math.PI / 2,
       512,

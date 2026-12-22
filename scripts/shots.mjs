@@ -87,7 +87,7 @@ for (const backend of list('backends', 'webgpu,webgl,none')) {
       await shot(name);
     }
     if (wanted('04-calibre')) {
-      await page.goto(`${BASE}/calibre/vantor-rail?skip${q}`);
+      await page.goto(`${BASE}/calibre/aurele?skip${q}`);
       await worldReady(page);
       await page.waitForTimeout(700);
       await shot('04-calibre');
@@ -95,8 +95,8 @@ for (const backend of list('backends', 'webgpu,webgl,none')) {
       await shot('04a-calibre-dial');
       for (const [n, sel] of [
         ['04b-calibre-notes', '.cs-notes'],
-        ['04c-calibre-metrics', '.cs-metrics'],
-        ['04d-calibre-plaques', '.cs-gallery'],
+        ['04c-calibre-screens', '.cs-shots'],
+        ['04d-calibre-next', '.cs-nav'],
       ]) {
         await page.evaluate(
           (s) => scrollBy(0, document.querySelector(s).getBoundingClientRect().top - 90),

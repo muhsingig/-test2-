@@ -34,23 +34,19 @@
   --blued-1: #1f3b73;
   --blued-2: #4b67b5;
   --lume: #ddf5c8;
-  --paper: #ede8df;
-  --paper-2: #e2dccf;
+  --paper: #e8eaec;
+  --paper-2: #d9dce0;
   --ink: #17171a;
-  --ink-mute: #4d4c4a;
-  --hairline: rgb(201 205 210 / 0.16);
+  --ink-mute: #47494e;
   --hairline-strong: rgb(201 205 210 / 0.32);
-  --ink-hairline: rgb(23 23 26 / 0.18);
 
   /* type */
   --f-display: 'Bodoni Moda Variable', 'Bodoni Moda', 'Didot', 'Bodoni 72', serif;
   --f-body: 'Hanken Grotesk Variable', 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
-  --f-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* the smallest type on the site: 11px */
-  --t-micro: 0.6875rem;
-  --t-label: 0.72rem;
-  --t-small: 0.875rem;
+  /* the smallest type on the site: 14px */
+  --t-micro: 0.875rem;
+  --t-label: 1rem;
   --t-body: 1.0625rem;
   --t-lead: clamp(1.15rem, 0.9rem + 0.6vw, 1.4rem);
   --t-h3: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);

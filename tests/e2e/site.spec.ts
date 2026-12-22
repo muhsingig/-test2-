@@ -6,7 +6,7 @@ test.describe('MOVEMENT', () => {
   test('home renders with no console errors or warnings', async ({ page }, info) => {
     const problems = watchConsole(page);
     await open(page, info, '/', '');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Creative');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Tarun');
     for (const id of ['escapement', 'complications', 'gear-train', 'calendar', 'parts-tray', 'crown'])
       await scrollToSection(page, id, 0.2);
     expect(problems).toEqual([]);
@@ -78,22 +78,36 @@ test.describe('MOVEMENT', () => {
     const problems = watchConsole(page);
     await open(page, info);
     await scrollToSection(page, 'complications', 0.05);
-    await page.locator('.cx-card.is-active .link-arrow').click();
-    await expect(page).toHaveURL(/\/calibre\/vantor-rail/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Vantor Rail');
+    await page.locator('.cx-card.is-active .btn').click();
+    await expect(page).toHaveURL(/\/calibre\/aurele/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Aurèle');
     await page.locator('.cs-nav__next').click();
-    await expect(page).toHaveURL(/\/calibre\/isola-skincare/);
+    await expect(page).toHaveURL(/\/calibre\/umbra/);
     await page.goBack();
-    await expect(page).toHaveURL(/\/calibre\/vantor-rail/);
+    await expect(page).toHaveURL(/\/calibre\/aurele/);
     await page.goBack();
     await expect(page).toHaveURL(/\/(\?.*)?$/);
     await expect(page.locator('#complications')).toBeVisible();
     await page.goForward();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Vantor Rail');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Aurèle');
     // refresh on a deep link
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Vantor Rail');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Aurèle');
     expect(problems).toEqual([]);
+  });
+
+  test('every picture loads and every project links to its code', async ({ page }, info) => {
+    await open(page, info, '/calibre/umbra');
+    const pictures = page.locator('.cs-shots img');
+    await expect(pictures).toHaveCount(3);
+    for (const img of await pictures.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1200);
+    }
+    await expect(page.getByRole('link', { name: 'View the code' })).toHaveAttribute(
+      'href',
+      /^https:\/\/github\.com\//,
+    );
   });
 
   test('disengaging a gear stops the projects that depend on it', async ({ page }, info) => {
@@ -118,7 +132,7 @@ test.describe('MOVEMENT', () => {
     await crown.focus();
     for (let i = 0; i < 40 && !(await cta.isVisible()); i++) await page.keyboard.press('ArrowUp');
     await expect(cta).toBeVisible();
-    await expect(cta).toContainText('hello@example.com');
+    await expect(cta).toContainText('github.com/muhsingig');
     await expect(crown).toHaveAttribute('aria-valuenow', '100');
   });
 
@@ -126,7 +140,7 @@ test.describe('MOVEMENT', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, info);
     await expect(page.locator('html')).toHaveClass(/is-reduced/);
-    await expect(page.locator('[data-assembly-count]')).toHaveText(/\d+/);
+    await expect(page.locator('[data-assembly-hint]')).toHaveText('The watch is running');
     await scrollToSection(page, 'escapement', 0.1);
     const unlit = await page
       .locator('[data-manifesto] .w')
@@ -142,13 +156,13 @@ test.describe('MOVEMENT', () => {
   }, info) => {
     test.setTimeout(120_000); // three page loads
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const path of ['/', '/calibre/vantor-rail']) {
+    for (const path of ['/', '/calibre/aurele']) {
       await open(page, info, path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
     }
     await open(page, info);
     await scrollToSection(page, 'complications', 0.05);
-    await page.getByRole('button', { name: /^04 Kiln & Co/ }).click();
+    await page.getByRole('button', { name: 'Moonshot', exact: true }).click();
     await expect(page.locator('[data-cx-card="3"]')).toBeVisible({ timeout: 8000 });
   });
 
@@ -165,7 +179,7 @@ test.describe('MOVEMENT', () => {
     const trip = async () => {
       const before = (await world()).objects;
       await scrollToSection(page, 'complications', 0.05);
-      await page.locator('.cx-card.is-active .link-arrow').click();
+      await page.locator('.cx-card.is-active .btn').click();
       await expect(page).toHaveURL(/calibre/);
       await expect.poll(async () => (await world()).objects).toBeGreaterThan(before);
       await page.waitForTimeout(300);
@@ -196,15 +210,15 @@ test.describe('MOVEMENT', () => {
     await expect(page.locator('html')).toHaveClass(/no-world/);
     await expect(page.locator('#exploded .static-movement')).toBeVisible();
     await expect(page.locator('#escapement .static-movement')).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Creative');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Tarun');
   });
 
   test('without graphics every section is drawn, also when the visit starts on a case study', async ({
     page,
   }, info) => {
     test.skip(info.project.metadata.backend !== 'none', 'static only');
-    await open(page, info, '/calibre/vantor-rail');
-    await page.getByRole('link', { name: /back to the complications/i }).click();
+    await open(page, info, '/calibre/aurele');
+    await page.getByRole('link', { name: 'All work' }).click();
     await expect(page.locator('#complications [data-anchor="dial"] svg')).toBeVisible();
     for (const drawing of ['#exploded .static-movement', '#escapement .static-movement', '.static-portrait'])
       await expect(page.locator(drawing)).toHaveCount(1);

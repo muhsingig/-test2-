@@ -5,7 +5,7 @@
  */
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
-import { partsTray, projects, techById, type Project } from '../content/site';
+import { partsTray, projectPage, projects, published, techById, type Project } from '../content/site';
 import { store } from '../core/store';
 import { EASE } from '../core/eases';
 import { announce, focusWithoutScroll } from '../core/a11y';
@@ -18,10 +18,6 @@ gsap.registerPlugin(Flip);
 const T = {
   open: partsTray.open,
   close: partsTray.close,
-  stack: partsTray.stackLabel,
-  role: partsTray.roleLabel,
-  year: partsTray.yearLabel,
-  category: partsTray.categoryLabel,
   all: partsTray.shownAll,
   some: partsTray.shownSome,
   closed: partsTray.closed,
@@ -29,7 +25,6 @@ const T = {
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const pad = (n: number) => String(n).padStart(2, '0');
 
 export function initPartsTray() {
   const section = document.getElementById('parts-tray');
@@ -75,21 +70,14 @@ export function initPartsTray() {
   };
 
   const fill = (p: Project) => {
-    const no = projects.indexOf(p) + 1;
-    const stack = p.stack.map((id) => `<li>${esc(techById(id)?.name ?? id)}</li>`).join('');
+    const tools = p.stack.map((id) => esc(techById(id)?.name ?? id)).join(', ');
     body.innerHTML = `
-      <p class="pt-meta"><span>No. ${pad(no)}</span><span>${esc(p.part)}</span></p>
-      <h3 class="pt-detail__title" id="pt-detail-title" tabindex="-1"><span class="pt-detail__client">${esc(p.client)}</span> ${esc(p.title)}</h3>
+      <h3 class="pt-detail__title" id="pt-detail-title" tabindex="-1">${esc(p.name)}</h3>
       <p class="pt-detail__summary">${esc(p.summary)}</p>
-      <dl class="pt-spec">
-        <div><dt>${esc(T.year)}</dt><dd>${p.year}</dd></div>
-        <div><dt>${esc(T.category)}</dt><dd>${esc(p.category)}</dd></div>
-        <div class="pt-spec__wide"><dt>${esc(T.role)}</dt><dd>${esc(p.role)}</dd></div>
-      </dl>
-      <div class="pt-stack"><p class="pt-stack__label">${esc(T.stack)}</p><ul>${stack}</ul></div>
+      <p class="pt-detail__tools">${published(p)}. ${esc(projectPage.tools)} ${tools}.</p>
       <div class="pt-actions">
-        <a class="link-arrow" href="/calibre/${esc(p.slug)}" data-link>${esc(T.open)} <span aria-hidden="true">→</span></a>
-        <button type="button" class="btn btn--quiet pt-close" data-pt-close>${esc(T.close)}</button>
+        <a class="btn btn--main" href="/calibre/${esc(p.slug)}" data-link>${esc(T.open)}<span class="sr-only"> about ${esc(p.name)}</span></a>
+        <button type="button" class="btn btn--quiet" data-pt-close>${esc(T.close)}</button>
       </div>`;
     body.querySelector<HTMLButtonElement>('[data-pt-close]')!.addEventListener('click', () => close(true));
   };

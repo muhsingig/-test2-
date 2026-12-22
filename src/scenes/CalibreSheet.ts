@@ -1,7 +1,7 @@
 /**
  * 04 CALIBRE SHEET — the project's own watch, shot like a macro product still in a black studio.
  *
- * It arrives caseback first: the graver cuts the client and the calibre number into the steel,
+ * It arrives caseback first: the graver cuts the name and the date into the steel,
  * then the watch turns over on its vertical axis (settle) to show the enamel guilloché dial.
  * Reduced motion (or the motion toggle): engraved and dial-up at once.
  * A fresh instance is mounted per slug; the sequence runs on frame time (dt), so it never skips
@@ -9,13 +9,12 @@
  */
 import { gsap } from 'gsap';
 import { Group, Vector3 } from 'three/webgpu';
-import { projectBySlug, projects } from '../content/site';
+import { projectBySlug } from '../content/site';
 import { store } from '../core/store';
 import { EASE } from '../core/eases';
 import { createWatch, type Watch } from './calibre/watch';
 import type { SceneModule, WorldContext } from './types';
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** watch + crown span in mm across the anchor's width */
 const SPAN = 40;
@@ -44,7 +43,7 @@ export default function create(): SceneModule {
       const p = route.name === 'calibre' ? projectBySlug(route.slug) : undefined;
       if (!p) return;
       anchorEl = document.querySelector('[data-anchor="calibre-hero"]');
-      watch = await createWatch(ctx, p, pad(projects.indexOf(p) + 1));
+      watch = await createWatch(ctx, p);
       flipper.add(watch.group);
       ctx.scene.add(outer);
     },

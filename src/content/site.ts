@@ -1,635 +1,507 @@
 /**
- * ─────────────────────────────────────────────────────────────────────────────────────────────
- *  ALL COPY AND PROJECT DATA LIVES HERE.
+ * Every word on the site. Nothing here touches the DOM, so the build (vite.config.ts) can read it.
  *
- *  To make the site yours, edit the values in this file only:
- *   1. `person` — your name, role, email, city, links.
- *   2. `projects` — your work. Keep 6 with `featured: true` (they go on the project wheel);
- *      the rest appear in the parts tray. Every field is explained next to `Project` below.
- *   3. `stack` — the technologies drawn as gears. `weight` 1–5 sets how big the gear is.
- *   4. `timeline` — milestones for the perpetual calendar.
- *
- *  Real images (optional): drop `cover.jpg` into `/public/calibres/<slug>/` and a square
- *  `/public/portrait.jpg`. They replace the generated art automatically.
- * ─────────────────────────────────────────────────────────────────────────────────────────────
+ * The person is invented. The projects are real: names, dates, tools and descriptions come from the
+ * repositories they link to, so check there before changing one.
  */
 
-import type { DrawingName } from '../scenes/calibre/engravings';
-
 export const person = {
-  name: 'Alex Rowe',
-  role: 'Creative Developer',
-  email: 'hello@example.com',
+  name: 'Tarun Lobo',
+  role: 'Creative developer',
   city: 'Bengaluru',
-  /** IANA time zone of the city, used for the live local time in the contact section */
   timeZone: 'Asia/Kolkata',
-  availability: 'Next service window: Q2',
-  socials: [
-    { label: 'GitHub', href: '#' },
-    { label: 'LinkedIn', href: '#' },
-    { label: 'X', href: '#' },
-  ],
+  github: 'https://github.com/muhsingig',
+  /** leave empty to send visitors to GitHub; fill it in and every contact link becomes this address */
+  email: '',
 };
 
-/** Derived names — no need to edit. */
-const surname = person.name.split(' ').slice(-1)[0];
-const initials = person.name
-  .split(' ')
-  .map((w) => w[0])
-  .join('')
-  .toUpperCase();
+/** what is engraved and printed on the watch */
 export const workshop = {
-  name: `${surname.toUpperCase()} · Manufacture of Digital Movements`,
-  short: surname.toUpperCase(),
-  calibre: `Calibre ${initials}-01`,
-  code: `${initials}-01`,
+  short: person.name.split(' ').slice(-1)[0].toUpperCase(),
 };
 
 export const meta = {
-  title: `${person.name} — ${person.role} · ${workshop.calibre}`,
-  description: `${person.name} is a ${person.role.toLowerCase()} in ${person.city} building interactive 3D, motion and product engineering that keeps running. Every part has a reason to turn.`,
+  title: `${person.name}, ${person.role.toLowerCase()}`,
+  description: `${person.name} is a ${person.role.toLowerCase()} in ${person.city} who designs and builds interactive 3D websites. The work is shown inside a mechanical watch that runs in your browser.`,
   url: 'https://movement-portfolio.vercel.app',
 };
 
-export type Category = 'WebGL' | 'Motion' | 'Product' | 'Experimental';
+export type Category = 'Brand sites' | '3D sites' | 'Shops' | 'Apps';
 export type Guilloche = 'barleycorn' | 'sunburst' | 'wave' | 'basket';
 export type PartKind = 'jewel' | 'screw' | 'spring' | 'wheel' | 'pallet' | 'bridge' | 'balance' | 'crown';
 
-export interface Metric {
-  label: string;
-  /** the number shown, e.g. 62 */
-  value: number;
-  /** unit after the number, e.g. '%' or ' ms' */
-  unit: string;
-  /** full scale of the sub-dial the hand sweeps on */
-  max: number;
+/** a picture in /public/calibres/<slug>/, 1200 × 900 */
+export interface Shot {
+  file: string;
+  caption: string;
 }
 
 export interface Project {
   /** url-safe id, used for /calibre/<slug> and /public/calibres/<slug>/ */
   slug: string;
-  title: string;
-  client: string;
+  name: string;
+  /** what it is, in a few words: follows the name in lists and titles */
+  kind: string;
+  /** when the repository was created on GitHub */
   year: number;
-  role: string;
-  /** 2–6 capitals printed on the dial's role sub-dial, e.g. 'LEAD' */
-  roleMark: string;
+  month: number;
   category: Category;
-  /** ids from `stack` below */
+  /** ids from `stack` below: only what the repository really uses */
   stack: string[];
-  /** enamel tint, 0–360 (colour wheel hue) */
+  /** enamel tint of the project's dial, 0–360 (colour wheel hue) */
   accentHue: number;
   guillochePattern: Guilloche;
-  /** any number: changes the generated cover art */
+  /** any number: changes the cut of the drawn dial */
   coverSeed: number;
   summary: string;
-  problem: string;
-  approach: string;
-  outcome: string;
-  metrics: [Metric, Metric, Metric];
+  /** what a visitor gets */
+  about: string;
+  /** how it was made */
+  build: string;
   featured: boolean;
-  /** the tiny part that represents the project in the parts tray */
+  /** the watch part that stands for the project in the parts tray */
   part: PartKind;
-  timeline: string;
-  /** captions for the gallery plaques on the case study */
-  gallery: [string, string, string];
-  /** the live project, if it can be visited: adds a link to the case study */
+  /** the first one is the cover */
+  shots: Shot[];
+  /** the live site, if there is one */
   url?: string;
-  /**
-   * what is engraved on each plaque: names from src/scenes/calibre/engravings.ts. Leave it out for
-   * plain enamel, or add a cover.jpg to show the work itself
-   */
-  drawings?: [DrawingName, DrawingName, DrawingName];
+  repo: string;
 }
+
+const repo = (name: string) => `${person.github}/${name}`;
 
 export const projects: Project[] = [
   {
-    slug: 'vantor-rail',
-    title: 'Live network map',
-    client: 'Vantor Rail',
-    year: 2025,
-    role: 'Lead creative developer',
-    roleMark: 'LEAD',
-    category: 'WebGL',
-    stack: ['typescript', 'three', 'webgpu', 'node', 'wasm'],
+    slug: 'aurele',
+    name: 'Aurèle',
+    kind: 'watch brand site',
+    year: 2026,
+    month: 11,
+    category: 'Brand sites',
+    stack: ['css', 'javascript', 'three', 'glsl', 'canvas', 'lenis', 'node'],
     accentHue: 158,
-    guillochePattern: 'wave',
+    guillochePattern: 'sunburst',
     coverSeed: 11,
-    summary:
-      'Four thousand trains, one living map. Every service on the network, drawn at its true position, eight times a second.',
-    problem:
-      'Operations staff watched delays on six separate dashboards. By the time a knock-on delay was visible, it had already spread across two lines.',
-    approach:
-      'A WebGPU renderer draws the whole network as instanced geometry fed by a Rust/WASM interpolator, so positions stay smooth between 2-second feed updates. Delay propagates through the map as a slow ripple you can read from across the room.',
-    outcome:
-      'The control room retired four of its six dashboards within a month. Median time to spot a cascading delay fell from eleven minutes to under three.',
-    metrics: [
-      { label: 'Trains drawn live', value: 4100, unit: '', max: 5000 },
-      { label: 'Faster delay detection', value: 73, unit: '%', max: 100 },
-      { label: 'Frame budget used', value: 6, unit: ' ms', max: 16 },
-    ],
+    summary: 'A site for an invented Geneva watchmaker. The 3D watch comes apart as you scroll.',
+    about:
+      'The watch on the page shows your own local time. As you scroll, it separates into its case, dial and movement, and the gears keep turning at their real speeds. It comes in yellow gold, steel and rose gold.',
+    build:
+      'The watch is modelled in code with Three.js rather than loaded from a file. Lenis smooths the scroll. If WebGL is missing, a fallback version of the page loads. Aurèle is not a real company and nothing is for sale.',
     featured: true,
     part: 'wheel',
-    timeline: '14 weeks',
-    gallery: [
-      'Network overview at rush hour',
-      'Delay ripple across the eastern corridor',
-      'Station detail, platform level',
+    shots: [
+      { file: 'cover.jpg', caption: 'The gold and green model on the opening screen' },
+      { file: '2.jpg', caption: 'Case, movement and dial pulled apart' },
+      { file: '3.jpg', caption: 'The gear train, close up' },
     ],
-    drawings: ['rail-network', 'rail-ripple', 'rail-platform'],
+    url: 'https://aurele-theta.vercel.app',
+    repo: repo('aurele-watch-maison'),
   },
   {
-    slug: 'isola-skincare',
-    title: '3D product launch',
-    client: 'Isola Skincare',
-    year: 2025,
-    role: 'Creative developer, 3D',
-    roleMark: '3D',
-    category: 'WebGL',
-    stack: ['typescript', 'three', 'gsap', 'glsl', 'blender'],
-    accentHue: 14,
-    guillochePattern: 'barleycorn',
+    slug: 'umbra',
+    name: 'Umbra',
+    kind: 'dark-sky lodge',
+    year: 2026,
+    month: 9,
+    category: '3D sites',
+    stack: ['css', 'javascript', 'glsl', 'canvas', 'webaudio', 'python'],
+    accentHue: 222,
+    guillochePattern: 'wave',
     coverSeed: 23,
-    summary:
-      'A serum bottle you can turn in your hand, lit like a studio still life, loading in under two seconds on a phone.',
-    problem:
-      'The launch had one hero product and no retail presence. The page had to do the job of a counter, a tester and a sales assistant.',
-    approach:
-      'Physically based glass with real refraction, a single raking light and scroll-driven chapters that open the formula ingredient by ingredient. Every asset is compressed to fit a 1.8 MB budget.',
-    outcome:
-      'Pre-orders sold out in nine days. Visitors spent an average of two minutes forty with the bottle, and the page became the brand’s reference for every later launch.',
-    metrics: [
-      { label: 'Pre-order sell-through', value: 9, unit: ' days', max: 30 },
-      { label: 'Average time on page', value: 160, unit: ' s', max: 240 },
-      { label: 'Page weight', value: 1.8, unit: ' MB', max: 5 },
-    ],
+    summary: 'One night at a lodge in Ladakh, from dusk to dawn, under the real stars for that date.',
+    about:
+      'Scrolling moves the clock through the new-moon night of 10 October 2026. The sky holds 5,044 catalogued stars, placed for 32.8° N. Tap one and the telescope turns to it, then a card says when its light set out. At dawn you can pick from the next six new moons.',
+    build:
+      'The sky is drawn in WebGL 2 without a 3D library. Python scripts prepare the star catalogue, and the whole site is built into one HTML file. The lodge is a concept, so the request form does not send anything.',
     featured: true,
     part: 'jewel',
-    timeline: '8 weeks',
-    gallery: ['Bottle under the key light', 'Ingredient chapter: sea fennel', 'Mobile product view'],
-    drawings: ['bottle', 'fennel', 'phone-bottle'],
+    shots: [
+      { file: 'cover.jpg', caption: 'Dusk over the plateau' },
+      { file: '2.jpg', caption: 'Star trails around Polaris, drawn by scrolling' },
+      { file: '3.jpg', caption: 'Choosing a new moon at dawn' },
+    ],
+    url: 'https://umbra-ashen-pi.vercel.app',
+    repo: repo('umbra'),
   },
   {
-    slug: 'brightwater-bank',
-    title: 'Onboarding motion system',
-    client: 'Brightwater Bank',
-    year: 2024,
-    role: 'Motion engineer',
-    roleMark: 'MOTION',
-    category: 'Motion',
-    stack: ['typescript', 'gsap', 'react', 'figma', 'playwright'],
-    accentHue: 212,
-    guillochePattern: 'basket',
+    slug: 'stickler',
+    name: 'Stickler',
+    kind: 'frozen pop shop',
+    year: 2026,
+    month: 11,
+    category: 'Shops',
+    stack: ['css', 'javascript', 'three', 'glsl', 'canvas', 'node'],
+    accentHue: 28,
+    guillochePattern: 'barleycorn',
     coverSeed: 37,
-    summary:
-      'A motion language for opening a bank account: calm, legible and fast enough that nobody waits for an animation.',
-    problem:
-      'Account opening took eleven screens and lost a third of applicants at identity checks. Every team animated in its own way, so the flow felt like six products.',
-    approach:
-      'A shared set of easing curves, durations and choreography rules, shipped as a typed library with Figma tokens. Progress is shown as a physical mechanism that advances, never as a spinner.',
-    outcome:
-      'Completion rose by 18 points. The library now drives every flow in the retail app, with motion tested in CI like any other behaviour.',
-    metrics: [
-      { label: 'Completion uplift', value: 18, unit: ' pts', max: 30 },
-      { label: 'Flows on the system', value: 42, unit: '', max: 60 },
-      { label: 'Longest transition', value: 320, unit: ' ms', max: 600 },
-    ],
+    summary: 'A shop for an invented brand of fruit pops, with a joke printed on every stick.',
+    about:
+      'The page starts behind frosted glass that you wipe clear. Five pops sit on a turntable you can spin. Further down you open freezer doors, drag three boxes into a cooler and get a set price for them.',
+    build:
+      'The pops are Three.js models. The site is plain HTML, CSS and JavaScript with no build step. The brand is made up and the cart stops before payment.',
     featured: true,
     part: 'pallet',
-    timeline: '5 months',
-    gallery: ['Identity check choreography', 'Easing and duration tokens', 'Progress mechanism, step 4 of 6'],
-    drawings: ['identity-check', 'easing', 'progress-six'],
+    shots: [
+      { file: 'cover.jpg', caption: 'The mango chilli pop cooling down' },
+      { file: '2.jpg', caption: 'A joke on the stick' },
+      { file: '3.jpg', caption: 'The five flavours in the freezer aisle' },
+    ],
+    url: 'https://stickler-frozen-pops.vercel.app',
+    repo: repo('stickler-frozen-pops'),
   },
   {
-    slug: 'kiln-and-co',
-    title: 'Ceramics e-commerce',
-    client: 'Kiln & Co.',
-    year: 2024,
-    role: 'Full-stack developer',
-    roleMark: 'STACK',
-    category: 'Product',
-    stack: ['typescript', 'astro', 'node', 'postgres', 'gsap'],
-    accentHue: 24,
-    guillochePattern: 'sunburst',
+    slug: 'moonshot',
+    name: 'Moonshot',
+    kind: 'energy drink site',
+    year: 2026,
+    month: 11,
+    category: 'Brand sites',
+    stack: ['css', 'javascript', 'three', 'gsap', 'canvas', 'lenis', 'node'],
+    accentHue: 215,
+    guillochePattern: 'basket',
     coverSeed: 41,
-    summary:
-      'A shop for one-off pots, where each piece exists exactly once and the stock count is always true.',
-    problem:
-      'Every pot is unique, so double-selling meant an apology and a refund. The old shop oversold one order in twenty during kiln drops.',
-    approach:
-      'Server-rendered pages with island interactivity, reservation locks in Postgres and a drop queue that holds a pot for ten minutes while you decide. Photography-led layouts with glaze-coloured accents.',
-    outcome:
-      'Zero oversells across fourteen kiln drops. Conversion doubled, and the potters stopped dreading launch day.',
-    metrics: [
-      { label: 'Oversold orders', value: 0, unit: '', max: 20 },
-      { label: 'Conversion change', value: 104, unit: '%', max: 150 },
-      { label: 'Largest drop', value: 380, unit: ' pots', max: 500 },
-    ],
+    summary: 'A brand and a site for a sparkling drink made with green coffee and Indian fruit.',
+    about:
+      'The can turns in 3D in front of a NASA photograph of the Moon, and four swatches change its flavour. Scrolling turns the can past the caffeine, the sugar and the fruit, then opens it.',
+    build:
+      'The brand came first: one blue, one wordmark and a crescent that runs round every can. The can is live Three.js, and the scroll scenes use GSAP. Moonshot is a concept and the drink does not exist.',
     featured: true,
     part: 'screw',
-    timeline: '10 weeks',
-    gallery: ['Drop day landing', 'Single-piece product page', 'Reservation timer'],
-    drawings: ['vase-shelf', 'vase-single', 'timer'],
+    shots: [
+      { file: 'cover.jpg', caption: 'The can in front of the Moon' },
+      { file: '2.jpg', caption: 'The can turning beside its caffeine figure' },
+      { file: '3.jpg', caption: 'The monthly box' },
+    ],
+    url: 'https://moonshot-energy.vercel.app',
+    repo: repo('moonshot-energy'),
   },
   {
-    slug: 'orbitfield',
-    title: 'Generative brand identity',
-    client: 'Orbitfield',
-    year: 2023,
-    role: 'Creative technologist',
-    roleMark: 'TECH',
-    category: 'Experimental',
-    stack: ['typescript', 'glsl', 'wasm', 'figma'],
-    accentHue: 46,
-    guillochePattern: 'barleycorn',
+    slug: 'idlewild',
+    name: 'Idlewild',
+    kind: 'car rental site',
+    year: 2026,
+    month: 11,
+    category: 'Brand sites',
+    stack: ['css', 'javascript', 'gsap', 'lenis'],
+    accentHue: 36,
+    guillochePattern: 'sunburst',
     coverSeed: 53,
-    summary:
-      'A logo that is a system of orbits: every document, slide and screen draws its own, from the same rules.',
-    problem:
-      'A satellite-data company wanted an identity as precise as its product, usable by a team of forty without a designer in the loop.',
-    approach:
-      'A deterministic orbit generator compiled to WASM runs in the browser, in Figma and in the slide template, so a seed always draws the same mark everywhere.',
-    outcome:
-      'Forty-one thousand unique marks generated in the first year, none of them off-brand. The generator is now part of their public API docs.',
-    metrics: [
-      { label: 'Marks generated', value: 41, unit: 'k', max: 50 },
-      { label: 'Generator size', value: 38, unit: ' KB', max: 100 },
-      { label: 'Surfaces using it', value: 7, unit: '', max: 10 },
-    ],
+    summary: 'A New York car rental club named after the old name of JFK airport.',
+    about:
+      'You can browse 21 cars from seven makers, filter them by brand, open the specifications and fill in a booking with pick-up and return dates.',
+    build:
+      'Plain HTML, CSS and JavaScript, with GSAP for the scroll timelines. The fleet lives in one data file, and the tabs, grid and booking menu are built from it. It is a concept, so bookings are not sent anywhere.',
     featured: true,
     part: 'balance',
-    timeline: '12 weeks',
-    gallery: ['Orbit mark, seed 0x2F', 'Slide template system', 'Generator in the design tool'],
-    drawings: ['orbit-mark', 'slides', 'generator'],
-  },
-  {
-    slug: 'northpine-studio',
-    title: 'Audio-reactive album site',
-    client: 'Northpine Studio',
-    year: 2023,
-    role: 'Creative developer',
-    roleMark: 'DEV',
-    category: 'Motion',
-    stack: ['typescript', 'webaudio', 'three', 'glsl', 'gsap'],
-    accentHue: 352,
-    guillochePattern: 'sunburst',
-    coverSeed: 67,
-    summary:
-      'An album you walk through. Each track is a room, and every room is built from the sound playing in it.',
-    problem:
-      'A debut record from an independent label, with a budget for one music video. The site had to be the video, the press kit and the listening party.',
-    approach:
-      'Web Audio analysis drives shader parameters per frequency band, with choreography authored against the stems so every visual accent lands on a real musical event.',
-    outcome:
-      'Two hundred thousand listening sessions in launch week, and the album was played start to finish by 61% of visitors.',
-    metrics: [
-      { label: 'Full-album listens', value: 61, unit: '%', max: 100 },
-      { label: 'Launch-week sessions', value: 200, unit: 'k', max: 250 },
-      { label: 'Audio-to-light latency', value: 12, unit: ' ms', max: 50 },
+    shots: [
+      { file: 'cover.jpg', caption: 'The opening screen' },
+      { file: '2.jpg', caption: 'How a rental works' },
+      { file: '3.jpg', caption: 'The booking form' },
     ],
-    featured: true,
-    part: 'spring',
-    timeline: '9 weeks',
-    gallery: ['Track 3, the glasshouse', 'Stem-driven light choreography', 'Listening room on mobile'],
-    drawings: ['glasshouse', 'light-beams', 'phone-wave'],
-  },
-  // ── experiments (parts tray) ───────────────────────────────────────────────────────────
-  {
-    slug: 'single-shader-tourbillon',
-    title: 'A tourbillon in one shader',
-    client: 'Self-initiated',
-    year: 2025,
-    role: 'Author',
-    roleMark: 'AUTHOR',
-    category: 'Experimental',
-    stack: ['glsl', 'webgpu'],
-    accentHue: 200,
-    guillochePattern: 'wave',
-    coverSeed: 71,
-    summary: 'A rotating escapement cage ray-marched in a single fragment shader, 3 KB of code.',
-    problem: 'Could a complete regulating organ be described with signed distance functions alone?',
-    approach:
-      'Analytic gear SDFs, a cage that turns once a minute and a balance driven by the same 4 Hz clock as this site.',
-    outcome:
-      'Runs at 60 fps on a five-year-old phone and became the seed of the movement you are scrolling through.',
-    metrics: [
-      { label: 'Shader size', value: 3, unit: ' KB', max: 10 },
-      { label: 'Frame time, mobile', value: 9, unit: ' ms', max: 16 },
-      { label: 'Parts modelled', value: 61, unit: '', max: 100 },
-    ],
-    featured: false,
-    part: 'crown',
-    timeline: '3 weekends',
-    gallery: ['Cage at rest', 'Escapement detail', 'Debug view of distance fields'],
-    drawings: ['cage-rest', 'escape-detail', 'distance-fields'],
+    url: 'https://idlewild-nyc.vercel.app',
+    repo: repo('idlewild-car-rental'),
   },
   {
-    slug: 'ink-tide',
-    title: 'Ink Tide: fluid on compute',
-    client: 'Self-initiated',
-    year: 2025,
-    role: 'Author',
-    roleMark: 'AUTHOR',
-    category: 'WebGL',
-    stack: ['webgpu', 'typescript', 'three'],
+    slug: 'sobo-scooter-ride',
+    name: 'SoBo Ride',
+    kind: '3D scooter trip',
+    year: 2026,
+    month: 12,
+    category: '3D sites',
+    stack: ['css', 'javascript', 'three', 'glsl', 'canvas', 'webaudio', 'python'],
     accentHue: 190,
     guillochePattern: 'wave',
-    coverSeed: 83,
-    summary: 'Stable fluids on WebGPU compute shaders, stirred by the cursor, settling like ink in water.',
-    problem: 'How much of a fluid simulation can run in the browser before it stops feeling like a toy?',
-    approach:
-      'Pressure solve in compute passes, dye advection at half resolution, and an ink palette taken from fountain pens.',
-    outcome: '512² simulation at 120 Hz on a laptop GPU. Open-sourced with a write-up on the solver.',
-    metrics: [
-      { label: 'Grid resolution', value: 512, unit: '²', max: 1024 },
-      { label: 'Simulation rate', value: 120, unit: ' Hz', max: 144 },
-      { label: 'Solver iterations', value: 24, unit: '', max: 40 },
+    coverSeed: 67,
+    summary: 'Ride a scooter through South Bombay, from the Gateway of India to Marine Drive.',
+    about:
+      'It is a portfolio for a made-up developer, laid out as a ride with six stops. The day turns from golden hour to night on the way, the monsoon lifts you over the Back Bay, and H sounds the horn.',
+    build:
+      'The city, the taxis, the trees and the rider are all built from code in Three.js. The music, the engine and the rain are generated with Web Audio. No models, images or sound files are downloaded.',
+    featured: true,
+    part: 'spring',
+    shots: [
+      { file: 'cover.jpg', caption: 'The start at Apollo Bunder' },
+      { file: '2.jpg', caption: 'Above the Back Bay in the rain' },
+      { file: '3.jpg', caption: 'The road through Kala Ghoda' },
     ],
+    url: 'https://sobo-scooter-ride.vercel.app',
+    repo: repo('sobo-scooter-ride'),
+  },
+  {
+    slug: 'afterglow',
+    name: 'Afterglow',
+    kind: 'lyrics app for Windows',
+    year: 2026,
+    month: 12,
+    category: 'Apps',
+    stack: ['css', 'javascript', 'electron', 'canvas', 'webaudio'],
+    accentHue: 285,
+    guillochePattern: 'wave',
+    coverSeed: 71,
+    summary: 'Full-screen album art and synced lyrics, with a glow round the screen that follows the music.',
+    about:
+      'It works with whatever is playing on the PC, including Spotify, YouTube and VLC. There is a karaoke mode, a lock-screen view with a large clock, and a screensaver.',
+    build:
+      'An Electron app that lives in the system tray. When there are people on the album cover, a small model on your own PC finds them so they can stand in front of the clock.',
+    featured: false,
+    part: 'crown',
+    shots: [],
+    repo: repo('afterglow'),
+  },
+  {
+    slug: 'nacar',
+    name: 'Nácar',
+    kind: 'phone, watch and earbuds',
+    year: 2026,
+    month: 9,
+    category: 'Brand sites',
+    stack: ['css', 'javascript', 'canvas'],
+    accentHue: 260,
+    guillochePattern: 'barleycorn',
+    coverSeed: 83,
+    summary: 'Product pages for an invented electronics brand named after mother-of-pearl.',
+    about:
+      'Each product has its own page: the phone turns as you scroll, the watch face changes with the text beside it, and the earbud comes apart. There is also a comparison page and a configurator with live prices.',
+    build:
+      'It is a study of how Apple lays out a product page. The pages are static HTML with generated product renders, and they make no outside requests. Nothing can be bought.',
     featured: false,
     part: 'jewel',
-    timeline: '2 weeks',
-    gallery: ['Ink settling', 'Pressure field debug', 'Cursor stirring'],
-    drawings: ['ink-settling', 'pressure-field', 'cursor-stir'],
+    shots: [
+      { file: 'cover.jpg', caption: 'The opening screen' },
+      { file: '2.jpg', caption: 'The Pulso watch' },
+    ],
+    url: 'https://nacar-iota.vercel.app',
+    repo: repo('Nacar'),
   },
   {
-    slug: 'loom',
-    title: 'Loom: pattern generator',
-    client: 'Arashi Textile Mills',
-    year: 2024,
-    role: 'Developer',
-    roleMark: 'DEV',
-    category: 'Product',
-    stack: ['typescript', 'node', 'react'],
-    accentHue: 30,
+    slug: 'dayum-burgers',
+    name: 'Dayum Burgers',
+    kind: 'restaurant menu and ordering',
+    year: 2026,
+    month: 12,
+    category: 'Shops',
+    stack: ['css', 'javascript', 'webaudio'],
+    accentHue: 130,
     guillochePattern: 'basket',
     coverSeed: 97,
-    summary: 'A tool that turns weave rules into production-ready SVG for a jacquard mill.',
-    problem: 'Designers drew repeats by hand, and one misaligned thread ruined a whole bolt of cloth.',
-    approach:
-      'A rule-based weave engine with live previews and a validator that simulates the loom before export.',
-    outcome: 'Pattern setup time dropped from two days to an afternoon, with no misprints since launch.',
-    metrics: [
-      { label: 'Setup time saved', value: 80, unit: '%', max: 100 },
-      { label: 'Patterns shipped', value: 240, unit: '', max: 300 },
-      { label: 'Misprints', value: 0, unit: '', max: 10 },
-    ],
+    summary: 'An unofficial site for a burger place in Bandra, with a build-your-own burger page.',
+    about:
+      'You add food from the menu to a bag, and the order goes out as a WhatsApp message. The burger builder stacks the layers as you choose them.',
+    build:
+      'Static HTML, CSS and JavaScript. The menu, prices and opening hours sit in one file, so they are easy to change. I made it on my own and it is not connected to the restaurant.',
     featured: false,
     part: 'bridge',
-    timeline: '6 weeks',
-    gallery: ['Weave rule editor', 'Loom simulation', 'Export sheet'],
-    drawings: ['weave-grid', 'loom', 'swatches'],
+    shots: [
+      { file: 'cover.jpg', caption: 'The opening screen' },
+      { file: '2.jpg', caption: 'Sides and drinks on the menu' },
+      { file: '3.jpg', caption: 'How the burgers are made' },
+    ],
+    url: 'https://dayum-burgers.vercel.app',
+    repo: repo('dayum-burgers'),
   },
   {
-    slug: 'quiet-ledger',
-    title: 'Quiet Ledger: accessible tables',
-    client: 'Open source',
-    year: 2024,
-    role: 'Maintainer',
-    roleMark: 'MAINT',
-    category: 'Product',
-    stack: ['typescript', 'react', 'playwright'],
-    accentHue: 140,
+    slug: 'card-wall',
+    name: 'Card Wall',
+    kind: 'portfolio template',
+    year: 2026,
+    month: 11,
+    category: '3D sites',
+    stack: ['css', 'javascript', 'three', 'glsl', 'canvas', 'webaudio', 'lenis'],
+    accentHue: 12,
     guillochePattern: 'basket',
     coverSeed: 101,
-    summary: 'A data table component that a screen-reader user and a spreadsheet power user both enjoy.',
-    problem: 'Most table libraries are fast or accessible, rarely both.',
-    approach:
-      'Virtualised rendering that keeps the full ARIA grid model, tested against three screen readers in CI.',
-    outcome: 'Used in production by a dozen public-sector teams. One million rows scroll at 60 fps.',
-    metrics: [
-      { label: 'Rows at 60 fps', value: 1, unit: 'M', max: 2 },
-      { label: 'Teams in production', value: 12, unit: '', max: 20 },
-      { label: 'WCAG issues open', value: 0, unit: '', max: 10 },
-    ],
+    summary: 'A 3D portfolio where you walk down a tunnel of project cards into a round gallery.',
+    about:
+      'The tunnel unrolls into a room with a small figure walking the floor. Each card comes off the wall as you scroll and opens a page about that project.',
+    build:
+      'Three.js and Lenis, with no build step. A new owner only edits one settings file and runs a script that photographs their sites for the wall. The person and clients in the demo are made up.',
     featured: false,
     part: 'screw',
-    timeline: 'Ongoing',
-    gallery: ['Grid keyboard model', 'Screen-reader announcements', 'One million rows'],
-    drawings: ['grid-keys', 'announce', 'million-rows'],
+    shots: [
+      { file: 'cover.jpg', caption: 'Inside the tunnel' },
+      { file: '2.jpg', caption: 'The gallery room' },
+      { file: '3.jpg', caption: 'A card taken off the wall' },
+    ],
+    url: 'https://card-wall-portfolio.vercel.app',
+    repo: repo('card-wall-portfolio'),
   },
   {
-    slug: 'paper-planes',
-    title: 'Paper Planes: scroll physics',
-    client: 'Self-initiated',
-    year: 2023,
-    role: 'Author',
-    roleMark: 'AUTHOR',
-    category: 'Motion',
-    stack: ['gsap', 'typescript'],
-    accentHue: 48,
+    slug: 'csr-performance',
+    name: 'CSR Performance',
+    kind: 'model car shop',
+    year: 2026,
+    month: 6,
+    category: 'Shops',
+    stack: ['css', 'typescript', 'react', 'next'],
+    accentHue: 75,
     guillochePattern: 'sunburst',
     coverSeed: 113,
-    summary: 'Scroll velocity becomes lift: folded planes glide, stall and land depending on how you read.',
-    problem: 'Can scroll feel like a physical input rather than a timeline scrubber?',
-    approach: 'A tiny rigid-body model with lift and drag, fed by smoothed scroll velocity and inertia.',
-    outcome: 'A study that taught the inertia model used by the crown and gears on this site.',
-    metrics: [
-      { label: 'Lines of physics', value: 140, unit: '', max: 500 },
-      { label: 'Planes in flight', value: 24, unit: '', max: 50 },
-      { label: 'Input latency', value: 8, unit: ' ms', max: 50 },
-    ],
+    summary: 'A storefront for die-cast model cars.',
+    about: 'Visitors browse the collection and read about each car.',
+    build: 'Next.js and React, written in TypeScript, with Framer Motion for the transitions.',
     featured: false,
     part: 'spring',
-    timeline: '1 week',
-    gallery: ['Glide', 'Stall', 'Landing'],
-    drawings: ['glide', 'stall', 'landing'],
+    shots: [
+      { file: 'cover.jpg', caption: 'The opening screen' },
+      { file: '2.jpg', caption: 'The collection' },
+    ],
+    url: 'https://csr-performance-three.vercel.app',
+    repo: repo('csr-performance-store'),
   },
   {
-    slug: 'resonance',
-    title: 'Resonance: a bell foundry',
-    client: 'Self-initiated',
-    year: 2022,
-    role: 'Author',
-    roleMark: 'AUTHOR',
-    category: 'Experimental',
-    stack: ['webaudio', 'typescript', 'glsl'],
-    accentHue: 36,
+    slug: 'world-cup-2026',
+    name: 'World Cup 2026',
+    kind: '3D fan site',
+    year: 2026,
+    month: 5,
+    category: '3D sites',
+    stack: ['css', 'javascript', 'three', 'glsl', 'gsap'],
+    accentHue: 145,
     guillochePattern: 'barleycorn',
     coverSeed: 127,
-    summary: 'Cast a bell by drawing its profile, then hear it ring with modal synthesis.',
-    problem: 'Bell founders tune by ear over weeks. Could a sketch predict the partials?',
-    approach:
-      'A profile-to-mode solver and additive synthesis of the first twelve partials, with the strike modelled as a short noise burst.',
-    outcome: 'Featured in a sound-design course as an introduction to modal synthesis.',
-    metrics: [
-      { label: 'Partials modelled', value: 12, unit: '', max: 16 },
-      { label: 'Solve time', value: 40, unit: ' ms', max: 100 },
-      { label: 'Bells cast by visitors', value: 9, unit: 'k', max: 10 },
-    ],
+    summary: 'An unofficial tribute to the 2026 World Cup, with a 3D match ball that follows the page.',
+    about:
+      'It has pages for teams, squads, fixtures, standings, host cities and past winners. The ball rolls down the page as you read and ends up in the net.',
+    build: 'Three.js and GSAP, bundled with Vite. It is a fan project with no link to FIFA.',
     featured: false,
     part: 'wheel',
-    timeline: '4 weekends',
-    gallery: ['Profile sketch', 'Partials spectrum', 'The ring'],
-    drawings: ['bell-profile', 'partials', 'the-ring'],
+    shots: [{ file: 'cover.jpg', caption: 'The match ball beside the tournament figures' }],
+    url: 'https://fifa-worldcup-26.vercel.app',
+    repo: repo('world-cup-2026-3d'),
   },
 ];
 
 export const featured = projects.filter((p) => p.featured);
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
 
+export const MONTHS = [
+  ['Jan', 'January'],
+  ['Feb', 'February'],
+  ['Mar', 'March'],
+  ['Apr', 'April'],
+  ['May', 'May'],
+  ['Jun', 'June'],
+  ['Jul', 'July'],
+  ['Aug', 'August'],
+  ['Sep', 'September'],
+  ['Oct', 'October'],
+  ['Nov', 'November'],
+  ['Dec', 'December'],
+] as const;
+
+/** 'November 2026' */
+export const published = (p: Project) => `${MONTHS[p.month - 1][1]} ${p.year}`;
+
+/** the browser tab and link preview title of a project page */
+export const projectTitle = (p: Project) => `${p.name}, ${p.kind} | ${person.name}`;
+
+/** the word printed for a category on the dial's lower register */
+export const CATEGORY_MARK: Record<Category, string> = {
+  'Brand sites': 'BRAND',
+  '3D sites': '3D',
+  Shops: 'SHOP',
+  Apps: 'APP',
+};
+
 export interface Tech {
   id: string;
   name: string;
-  /** 1–5: how central it is to the work (sets the gear size) */
+  /** 1–5, from the number of projects that use it: sets the size of its gear */
   weight: number;
   /** one line shown when the wheel is hovered or focused */
   note: string;
 }
 
-export const stack: Tech[] = [
-  {
-    id: 'typescript',
-    name: 'TypeScript',
-    weight: 5,
-    note: 'Strict everywhere, including the shaders’ host code.',
-  },
-  { id: 'three', name: 'Three.js', weight: 5, note: 'WebGPU renderer, TSL materials, one canvas per site.' },
-  {
-    id: 'gsap',
-    name: 'GSAP',
-    weight: 4,
-    note: 'Timelines, ScrollTrigger and custom eases for every motion.',
-  },
-  {
-    id: 'glsl',
-    name: 'GLSL & TSL',
-    weight: 4,
-    note: 'Procedural materials: no textures unless they earn it.',
-  },
-  { id: 'webgpu', name: 'WebGPU', weight: 3, note: 'Compute and render pipelines, with a WebGL 2 fallback.' },
-  {
-    id: 'node',
-    name: 'Node.js',
-    weight: 3,
-    note: 'Build tooling, pre-rendering and small, boring services.',
-  },
-  { id: 'react', name: 'React', weight: 3, note: 'Product interfaces where a team already lives in it.' },
-  { id: 'webaudio', name: 'Web Audio', weight: 2, note: 'Synthesised sound, never a sample library.' },
-  { id: 'wasm', name: 'Rust & WASM', weight: 2, note: 'Hot loops moved out of JavaScript when it matters.' },
-  { id: 'astro', name: 'Astro', weight: 2, note: 'Content sites that ship almost no JavaScript.' },
-  { id: 'postgres', name: 'PostgreSQL', weight: 2, note: 'The data model before the interface.' },
-  {
-    id: 'playwright',
-    name: 'Playwright',
-    weight: 2,
-    note: 'End-to-end tests and screenshot reviews of every page.',
-  },
-  { id: 'figma', name: 'Figma', weight: 2, note: 'Design handover, both directions.' },
-  { id: 'blender', name: 'Blender', weight: 1, note: 'Blocking out scenes before they become code.' },
+const tools: Omit<Tech, 'weight'>[] = [
+  { id: 'css', name: 'HTML & CSS', note: 'Every project, and often most of it.' },
+  { id: 'javascript', name: 'JavaScript', note: 'Usually without a framework or a build step.' },
+  { id: 'canvas', name: 'Canvas 2D', note: 'Labels, dials and textures drawn in code.' },
+  { id: 'three', name: 'Three.js', note: 'Watches, cans, pops and a scooter.' },
+  { id: 'glsl', name: 'GLSL', note: 'Shaders for skies, glass and water.' },
+  { id: 'webaudio', name: 'Web Audio', note: 'Generated sound, such as the scooter’s engine.' },
+  { id: 'lenis', name: 'Lenis', note: 'Smooth scrolling.' },
+  { id: 'gsap', name: 'GSAP', note: 'Scroll timelines.' },
+  { id: 'node', name: 'Node.js', note: 'Small local servers and build scripts.' },
+  { id: 'python', name: 'Python', note: 'Preparing data, such as the star catalogue.' },
+  { id: 'typescript', name: 'TypeScript', note: 'The model car shop, and this site.' },
+  { id: 'react', name: 'React', note: 'The model car shop.' },
+  { id: 'next', name: 'Next.js', note: 'The model car shop.' },
+  { id: 'electron', name: 'Electron', note: 'The lyrics app for Windows.' },
 ];
+
+const uses = (id: string) => projects.filter((p) => p.stack.includes(id)).length;
+const weightOf = (n: number) => (n >= 10 ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1);
+
+export const stack: Tech[] = tools.map((t) => ({ ...t, weight: weightOf(uses(t.id)) }));
 
 export const techById = (id: string) => stack.find((t) => t.id === id);
 
 export const hero = {
-  kicker: workshop.calibre,
-  line: 'Every part has a reason to turn.',
-  scrollHint: 'Scroll to assemble',
-  assembled: 'Assembled. Regulated. Running.',
+  line: `${person.role} in ${person.city}. I design and build interactive 3D websites.`,
+  work: 'See the work',
+  scrollHint: 'Scroll to put the watch together',
+  assembled: 'The watch is running',
 };
 
-export const manifesto = {
-  label: 'Escapement',
-  heading: 'Released in measured steps.',
-  text: 'A watch does not hurry. It releases its energy one tooth at a time, and that restraint is what makes it precise. I build interfaces the same way: every frame accounted for, every interaction given a reason, every part finished where nobody will look, because somebody always does.',
+export const loader = {
+  title: 'Winding the watch',
+  sound: 'Start with sound',
+  silent: 'Start without sound',
 };
 
-export interface Service {
-  code: string;
-  name: string;
-  /** typical length of an engagement */
-  length: string;
-  /** what the client ends up with */
-  receive: string;
-  detail: string;
-}
+/** the words light up one per tick of the watch beside them */
+export const escapement = {
+  heading: 'This watch really runs',
+  text: 'This part is the escapement. It stops and frees the gears eight times a second, and that is the tick you hear when the sound is on. Every hand, wheel and tick on this page is driven by the same simulated movement. The words you are reading light up in time with it.',
+};
 
-export const services: Service[] = [
-  {
-    code: `${workshop.code}·CD`,
-    name: 'Creative Development',
-    length: '8–14 weeks',
-    receive: 'concept, design, launched site',
-    detail: 'Launch sites, from first sketch to the last millisecond.',
-  },
-  {
-    code: `${workshop.code}·3D`,
-    name: 'WebGL & 3D',
-    length: '4–10 weeks',
-    receive: 'scene, shaders, tuned build',
-    detail: 'Real-time product, data and brand worlds on WebGPU and WebGL.',
-  },
-  {
-    code: `${workshop.code}·MI`,
-    name: 'Motion & Interaction',
-    length: '3–6 weeks',
-    receive: 'tokens, prototypes, guidelines',
-    detail: 'Motion systems with rules, so a product moves like one product.',
-  },
-  {
-    code: `${workshop.code}·PE`,
-    name: 'Product Engineering',
-    length: '3 months or more',
-    receive: 'typed, tested, documented code',
-    detail: 'Typed, tested, accessible front ends that keep running for years.',
-  },
-];
-
-/** column headings of the services sheet */
-export const servicesSheet = {
-  title: 'Calibre specification · services',
-  caption: 'Services as a calibre specification sheet',
-  code: 'Calibre',
-  name: 'Function',
-  length: 'Typical length',
-  receive: 'You receive',
-  detail: 'Notes',
+export const services = {
+  heading: 'What I make',
+  items: [
+    {
+      category: 'Brand sites',
+      text: 'A name, a look and a launch page for a product, often with the product in 3D.',
+    },
+    { category: '3D sites', text: 'Places you move through by scrolling, drawn live in the browser.' },
+    {
+      category: 'Shops',
+      text: 'Menus, carts and ordering, with the catalogue in one file that is easy to edit.',
+    },
+    { category: 'Apps', text: 'Desktop tools for things I wanted myself.' },
+  ] satisfies { category: Category; text: string }[],
 };
 
 export const complications = {
-  label: 'Complications',
-  heading: 'Selected calibres',
+  heading: 'Selected work',
   hint: 'Turn the crown, scroll or use the arrow keys.',
-  crownLabel: 'Project wheel crown',
-  open: 'Open the calibre sheet',
+  crownLabel: 'Choose a project',
+  open: 'Read more',
 };
 
-/** labels on every calibre sheet (case study page) */
-export const calibreSheet = {
-  label: 'Calibre sheet',
-  client: 'Client',
-  year: 'Year',
-  role: 'Role',
-  timeline: 'Timeline',
-  category: 'Category',
-  finish: 'Finish',
-  /** {p} = the project's guilloché pattern */
-  finishValue: '{p} guilloché',
-  components: 'Components',
-  notes: 'Assembly notes',
-  problem: 'Problem',
-  approach: 'Approach',
-  outcome: 'Outcome',
-  measured: 'Measured',
-  plaques: 'Plaques',
-  nav: 'Calibres',
-  back: 'Back to the complications',
-  /** followed by the next client's name */
-  next: 'Next calibre:',
-  /** shown when a project has a `url` */
-  visit: 'See it running',
-  /** followed by the email address */
-  enquire: 'Something like this in mind?',
+/** labels on the project pages */
+export const projectPage = {
+  published: 'Published',
+  category: 'Type',
+  tools: 'Made with',
+  about: 'What it does',
+  build: 'How it is built',
+  shots: 'Screens',
+  back: 'All work',
+  /** followed by the next project's name */
+  next: 'Next:',
+  visit: 'Open the live site',
+  code: 'View the code',
+  nav: 'Projects',
 };
 
 export const gearTrainCopy = {
-  label: 'Gear train',
-  heading: 'The stack, in mesh.',
+  heading: 'Tools I use',
   intro:
-    'Every tool is a wheel. Spin one and the whole train answers. Click a wheel to take it out of the movement and see what stops.',
+    'The more projects use a tool, the bigger its wheel. Spin one and the others turn with it. Click a wheel to take it out and see which projects stop.',
   introTouch:
-    'Every tool is a wheel. Spin one and the whole train answers. Tap a wheel to take it out of the movement and see what stops.',
+    'The more projects use a tool, the bigger its wheel. Spin one and the others turn with it. Tap a wheel to take it out and see which projects stop.',
   /** readout when every wheel is in mesh */
-  allEngaged: (n: number) => `All ${n} wheels engaged. Every project turning.`,
+  allEngaged: (n: number) => `All ${n} wheels are in place.`,
   turning: 'turning',
   stoppedState: 'stopped',
   engaged: 'engaged',
@@ -639,8 +511,8 @@ export const gearTrainCopy = {
   and: 'and',
   stopped: (name: string, n: number) =>
     n === 0
-      ? `Remove ${name}: nothing stops.`
-      : `Remove ${name}: ${n} ${n === 1 ? 'project stops' : 'projects stop'} turning.`,
+      ? `Without ${name}, nothing stops.`
+      : `Without ${name}, ${n} ${n === 1 ? 'project stops' : 'projects stop'}.`,
 };
 
 export interface Milestone {
@@ -653,7 +525,8 @@ export interface Milestone {
 
 /** what the perpetual calendar prints and says */
 export const calendarCopy = {
-  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  months: MONTHS.map((m) => m[0]) as string[],
+  plate: 'PERPETUAL CALENDAR',
   /** printed on the calendar plate, beside each window */
   windows: { date: 'DATE', month: 'MONTH', year: 'YEAR', leap: 'LEAP', moon: 'MOON' },
   /** the eight phases, from new moon round to waning crescent */
@@ -670,101 +543,58 @@ export const calendarCopy = {
 };
 
 export const about = {
-  label: 'Perpetual calendar',
-  heading: 'Twelve years, regulated.',
+  heading: 'About me',
   bio: [
-    `I am ${person.name}, a ${person.role.toLowerCase()} working from ${person.city} with studios and product teams in four time zones.`,
-    'I grew up around my uncle’s clock repair bench, and I still build software the way he serviced movements: take it apart, understand every part, put it back better.',
-    'Today I design and engineer interactive work that has to look extraordinary and keep running for years after launch.',
+    `I am ${person.name}. I do both the design and the code, and most of my projects start with a subject I like: a watch, the night sky, a street in Bombay.`,
+    'I would rather draw a thing in code than download a model of it. It takes longer, but it loads faster and I can change any part of it.',
+    'The calendar shows the day each project went up on GitHub.',
   ],
   portraitAlt: 'Line engraving of a watchmaker in profile with a loupe at the eye',
 };
 
+/** dates are the days the repositories were created */
 export const timeline: Milestone[] = [
-  {
-    year: 2014,
-    month: 6,
-    day: 12,
-    title: 'First commission',
-    text: 'A parts catalogue for a clock repair shop on Avenue Road.',
-  },
-  {
-    year: 2016,
-    month: 8,
-    day: 1,
-    title: 'Computer science',
-    text: 'Graphics and human-computer interaction, nights spent on shaders.',
-  },
-  {
-    year: 2018,
-    month: 3,
-    day: 19,
-    title: 'Agency years',
-    text: 'Front-end lead on launches for retail and finance clients.',
-  },
-  {
-    year: 2020,
-    month: 11,
-    day: 4,
-    title: 'First WebGL in production',
-    text: 'A product configurator that sold more than the showroom.',
-  },
-  {
-    year: 2022,
-    month: 1,
-    day: 10,
-    title: 'Independent',
-    text: 'Opened the workshop. Small team, long relationships.',
-  },
-  {
-    year: 2024,
-    month: 5,
-    day: 23,
-    title: 'Motion systems',
-    text: 'Started shipping motion as tested, typed infrastructure.',
-  },
-  {
-    year: 2026,
-    month: 2,
-    day: 2,
-    title: 'Fifty movements',
-    text: 'Fifty shipped projects, every one of them still running.',
-  },
+  { year: 2026, month: 5, day: 28, title: 'World Cup 2026', text: 'A fan site with a 3D match ball.' },
+  { year: 2026, month: 6, day: 5, title: 'CSR Performance', text: 'A shop for model cars.' },
+  { year: 2026, month: 9, day: 26, title: 'Nácar', text: 'A phone, a watch and earbuds.' },
+  { year: 2026, month: 9, day: 30, title: 'Umbra', text: 'A night under the real stars.' },
+  { year: 2026, month: 11, day: 6, title: 'Moonshot', text: 'A drink, a can and a site.' },
+  { year: 2026, month: 11, day: 10, title: 'Aurèle', text: 'A watch that comes apart.' },
+  { year: 2026, month: 12, day: 8, title: 'SoBo Ride', text: 'Bombay by scooter.' },
 ];
 
 export const partsTray = {
-  label: 'Parts tray',
-  heading: 'The archive, sorted by part.',
-  hint: 'Pick a part up with the tweezers to inspect it. Hold Z for the loupe.',
-  hintTouch: 'Tap a part to inspect it. Press and hold for the loupe.',
-  empty: 'No part on the bench. Pick one from the tray.',
-  filters: ['All', 'WebGL', 'Motion', 'Product', 'Experimental'] as const,
-  open: 'Open the calibre sheet',
+  heading: 'All twelve projects',
+  hint: 'Each project is a part of the watch. Pick one up to read about it, or hold Z to magnify.',
+  hintTouch: 'Each project is a part of the watch. Tap one to read about it, or press and hold to magnify.',
+  empty: 'Pick a part from the tray.',
+  filters: ['All', 'Brand sites', '3D sites', 'Shops', 'Apps'] as const,
+  open: 'Read more',
   close: 'Put it back',
-  stackLabel: 'Components',
-  roleLabel: 'Role',
-  yearLabel: 'Year',
-  categoryLabel: 'Category',
   /** {n} = number of parts shown */
-  shownAll: 'Showing all {n} parts.',
+  shownAll: 'Showing all {n} projects.',
   /** {n} = number of parts shown, {f} = the filter */
-  shownSome: 'Showing {n} {f} parts.',
+  shownSome: 'Showing {n} in {f}.',
   closed: 'Part returned to the tray.',
 };
 
 export const contact = {
-  label: 'Wind the crown',
-  low: 'Power reserve: low. Wind to continue.',
-  windHint: 'Drag the crown upwards, hold the space bar or use the arrow keys.',
-  windHintTouch: 'Drag the crown upwards to wind.',
-  /** followed by the email address */
-  direct: 'Or write straight away:',
-  windButton: 'Wind the movement',
-  cta: 'Let’s build something that keeps running.',
-  copy: 'Copy email',
-  copied: 'Copied to the clipboard',
+  label: 'Contact',
+  heading: 'Wind the watch to finish',
+  windHint: 'Drag the crown up, hold the space bar or use the arrow keys.',
+  windHintTouch: 'Drag the crown up to wind.',
+  windButton: 'Wind the watch',
+  /** shown when the watch is wound */
+  cta: person.email ? 'Write to me' : 'Find me on GitHub',
+  /** before the link, for visitors who would rather not wind */
+  direct: person.email ? 'Or write to me now:' : 'Or go straight to my code:',
   localTime: 'Local time in',
 };
+
+/** where every contact link goes */
+export const contactLink = person.email
+  ? { href: `mailto:${person.email}`, text: person.email }
+  : { href: person.github, text: person.github.replace('https://', '') };
 
 /** the links at the top of every page */
 export const navigation = [
@@ -773,17 +603,19 @@ export const navigation = [
   { label: 'Contact', to: 'crown' },
 ] as const;
 
-export const colophon = 'Every part finished by hand.';
+/** shown at the foot of the home page */
+export const colophon = `${person.name} is an invented name. The projects are real, and their code is on GitHub.`;
 
+/** the stops of the power reserve gauge */
 export const sections = [
-  { id: 'regulating', index: '00', label: 'Regulating' },
-  { id: 'exploded', index: '01', label: 'Exploded view' },
-  { id: 'escapement', index: '02', label: 'Escapement' },
-  { id: 'complications', index: '03', label: 'Complications' },
-  { id: 'gear-train', index: '04', label: 'Gear train' },
-  { id: 'calendar', index: '05', label: 'Perpetual calendar' },
-  { id: 'parts-tray', index: '06', label: 'Parts tray' },
-  { id: 'crown', index: '07', label: 'Wind the crown' },
+  { id: 'regulating', label: 'Loading' },
+  { id: 'exploded', label: 'Start' },
+  { id: 'escapement', label: 'How it runs' },
+  { id: 'complications', label: 'Selected work' },
+  { id: 'gear-train', label: 'Tools' },
+  { id: 'calendar', label: 'About' },
+  { id: 'parts-tray', label: 'All projects' },
+  { id: 'crown', label: 'Contact' },
 ] as const;
 
 export type SectionId = (typeof sections)[number]['id'];

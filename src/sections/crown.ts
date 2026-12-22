@@ -4,7 +4,7 @@
  * drop and the lume reveals the call to action.
  */
 import { gsap } from 'gsap';
-import { contact, person } from '../content/site';
+import { contact, contactLink, person } from '../content/site';
 import { store } from '../core/store';
 import { movement } from '../mechanics/sim';
 import { RESERVE_PER_CROWN_TURN } from '../mechanics/mainspring';
@@ -19,7 +19,6 @@ export function initCrown() {
   const section = document.getElementById('crown');
   if (!section) return;
   const crownEl = section.querySelector<HTMLElement>('[data-cr-crown]')!;
-  const value = section.querySelector<HTMLElement>('[data-cr-value]')!;
   const cta = section.querySelector<HTMLElement>('[data-cr-cta]')!;
   const button = section.querySelector<HTMLButtonElement>('[data-cr-button]')!;
   const timeEl = section.querySelector<HTMLElement>('[data-local-time]')!;
@@ -31,7 +30,6 @@ export function initCrown() {
       'aria-valuetext',
       `Power reserve ${r} percent${store.get('wound') ? ', fully wound' : ''}`,
     );
-    value.textContent = String(r);
   };
   syncAria();
   store.on('powerReserve', syncAria);
@@ -100,22 +98,9 @@ export function initCrown() {
       { opacity: 1, duration: still ? 0.01 : 0.8, stagger: still ? 0 : 0.12, ease: 'none' },
       still ? 0 : '-=0.5',
     );
-    announce(`${contact.cta} ${person.email}`);
+    announce(`${contact.cta}: ${contactLink.text}`);
     tl.call(() => focusWithoutScroll(cta.querySelector('h2')));
   };
-
-  // copy email
-  const copyBtn = section.querySelector<HTMLButtonElement>('[data-copy-email]')!;
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(person.email);
-      copyBtn.textContent = contact.copied;
-      announce(contact.copied);
-      setTimeout(() => (copyBtn.textContent = contact.copy), 2400);
-    } catch {
-      copyBtn.textContent = person.email;
-    }
-  });
 
   // live local time in the developer's city
   const fmt = new Intl.DateTimeFormat('en-GB', {

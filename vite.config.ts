@@ -1,21 +1,15 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderBody, renderHead, esc } from './src/render/templates';
-import { meta, projects } from './src/content/site';
+import { meta, projects, projectTitle } from './src/content/site';
 
-/** Real images present in /public (they replace the generated art). */
+/** A portrait in /public replaces the generated engraving. */
 function scanAssets(): string[] {
   const pub = resolve(import.meta.dirname, 'public');
   const found: string[] = [];
   if (existsSync(resolve(pub, 'portrait.jpg'))) found.push('portrait.jpg');
-  const cal = resolve(pub, 'calibres');
-  if (existsSync(cal)) {
-    for (const slug of readdirSync(cal)) {
-      if (existsSync(resolve(cal, slug, 'cover.jpg'))) found.push(`calibres/${slug}/cover.jpg`);
-    }
-  }
   return found;
 }
 
@@ -40,10 +34,11 @@ function prerender(): Plugin {
       const index = readFileSync(indexPath, 'utf8');
       // one HTML entry per case study, with its own title, description and canonical URL
       for (const p of projects) {
-        const title = `${p.client}: ${p.title} — ${meta.title}`;
+        const title = projectTitle(p);
         const html = index
           .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
           .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(p.summary)}`)
+          .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(p.summary)}`)
           .replace(/(<link rel="canonical" href=")[^"]*/, `$1${meta.url}/calibre/${p.slug}`)
           .replace(/(<meta property="og:url" content=")[^"]*/, `$1${meta.url}/calibre/${p.slug}`)
           .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`);
@@ -64,8 +59,7 @@ function prerender(): Plugin {
 
 /** the faces the loader is set in: fetched with the page, so its text does not move when they arrive */
 function preloadFonts(): Plugin {
-  const wanted =
-    /(bodoni-moda-latin-opsz-normal|hanken-grotesk-latin-wght-normal|geist-mono-latin-400-normal)-.*\.woff2$/;
+  const wanted = /(bodoni-moda-latin-opsz-normal|hanken-grotesk-latin-wght-normal)-.*\.woff2$/;
   return {
     name: 'movement-preload-fonts',
     transformIndexHtml: {
@@ -87,7 +81,6 @@ export default defineConfig({
   // unit tests only: the Playwright specs in tests/e2e run with `npm run test:e2e`
   // (the tooth-by-tooth interference checks take seconds, more on a busy machine)
   test: { include: ['tests/unit/**/*.test.ts'], testTimeout: 60_000 },
-  define: { __REAL_ASSETS__: JSON.stringify(scanAssets()) },
   appType: 'spa',
   build: {
     target: 'es2022',

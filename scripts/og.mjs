@@ -2,7 +2,7 @@
  * Open Graph image (1200×630) from a real render: the enamel guilloché dial at the complications
  * stage, framed with the name. Needs `npm run preview`. Writes public/og.png.
  */
-import { person, workshop } from '../src/content/site.ts';
+import { person } from '../src/content/site.ts';
 import { arg, launch, worldReady } from './browser.mjs';
 
 const BASE = arg('base', 'http://localhost:4188');
@@ -36,23 +36,22 @@ await page.waitForTimeout(3500);
 await page.addStyleTag({
   content: `.hud, .reserve, [data-cursor], .focus-bracket, .crown-ctl, .s-cx__control, .s-cx__info, .s-cx__head { visibility: hidden !important; }
   .og-plate { position: fixed; left: 64px; top: 50%; transform: translateY(-50%); z-index: 9999; color: #c9cdd2; }
-  .og-plate b { display: block; font: 600 15px/1 'Hanken Grotesk Variable'; letter-spacing: .34em; text-transform: uppercase; color: #c8a24a; margin-bottom: 22px; }
-  .og-plate span { display: block; font: 400 84px/.86 'Bodoni Moda Variable'; letter-spacing: -.03em; }
-  .og-plate i { display: block; font: italic 400 84px/.9 'Bodoni Moda Variable'; letter-spacing: -.03em; }
-  .og-plate small { display: block; margin-top: 26px; font: 500 13px/1 'Geist Mono'; letter-spacing: .12em; color: #8a8f96; }`,
+  .og-plate b { display: block; font: 400 124px/.88 'Bodoni Moda Variable'; letter-spacing: -.035em; }
+  .og-plate p { margin: 30px 0 0; font: 400 26px/1.4 'Hanken Grotesk Variable'; }`,
 });
 await page.evaluate(
-  ([name, role, foot]) => {
-    const [first, ...rest] = role.split(' ');
+  ([name, role]) => {
     const d = document.createElement('div');
     d.className = 'og-plate';
-    d.innerHTML = `<b>${name}</b><span>${first}</span><i>${rest.join(' ')}</i><small>${foot}</small>`;
+    for (const word of name.split(' '))
+      d.append(Object.assign(document.createElement('b'), { textContent: word }));
+    d.append(Object.assign(document.createElement('p'), { textContent: role }));
     document.body.append(d);
     const dial = document.querySelector('.s-cx__watch');
     dial.style.cssText +=
       ';position:fixed;left:auto;right:64px;top:50%;width:470px;margin:0;transform:translateY(-50%);';
   },
-  [person.name, person.role, `${workshop.calibre} · ${person.city}`.toUpperCase()],
+  [person.name, `${person.role} in ${person.city}`],
 );
 await page.waitForTimeout(1500);
 await page.screenshot({ path: 'public/og.png' });

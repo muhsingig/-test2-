@@ -129,7 +129,7 @@ export class Train {
   }
 }
 
-/** The going train of calibre AR-01 (see PLAN.md §2). Units: mm, radians. */
+/** The going train of the watch (see PLAN.md §2). Units: mm, radians. */
 export const CALIBRE_TRAIN = {
   arbors: [
     { id: 'barrel', gears: { wheel: { z: 84, m: 0.12 } } },

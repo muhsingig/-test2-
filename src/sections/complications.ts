@@ -40,9 +40,9 @@ export function initComplications() {
     store.set('wheelIndex', i);
     const p = featured[i];
     dial.href = `/calibre/${p.slug}`;
-    dial.setAttribute('aria-label', `Open the calibre sheet for ${p.client}, ${p.title}`);
+    dial.setAttribute('aria-label', `Read about ${p.name}, ${p.kind}`);
     crownEl.setAttribute('aria-valuenow', String(i + 1));
-    crownEl.setAttribute('aria-valuetext', `${i + 1} of ${n}: ${p.client}, ${p.title}`);
+    crownEl.setAttribute('aria-valuetext', `${i + 1} of ${n}: ${p.name}, ${p.kind}`);
     listBtns.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     const outCard = cards[prev];
     const inCard = cards[i];
@@ -80,7 +80,7 @@ export function initComplications() {
     if (animate) {
       if (audio.on && audio.voices) snap(audio.voices);
       crown.vibrate(12);
-      announce(`${p.client}: ${p.title}`);
+      announce(`${p.name}, ${p.kind}`);
     }
   };
 

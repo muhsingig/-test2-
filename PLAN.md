@@ -1,7 +1,11 @@
 # MOVEMENT — build plan
 
-Owner of record: Alex Rowe, Creative Developer, Bengaluru.
-Workshop: **ROWE · Manufacture of Digital Movements**. Calibre: **AR-01**.
+Person on the site: Tarun Lobo (invented), creative developer, Bengaluru. The projects are real.
+
+**Revised 22 December 2026.** The invented clients, results and calibre names are gone, and so are the
+small labels above headings, numbering, monospace type and thin rules. Where the plan below describes
+those (loader readouts, sub-dial metrics, enamel plaques, copy email, availability), the README and
+`src/content/site.ts` are right.
 
 Checkboxes are ticked only after the item was seen working in a browser (or, for mechanics, after
 the unit test passed). Decisions and deviations are logged at the bottom.
@@ -55,12 +59,12 @@ composite (second zoomed render into a small RT) → vignette → film grain →
 Going train of a 28,800 vph small-seconds calibre. Modules in mm. Centre distance
 `a = m · (z₁ + z₂) / 2`.
 
-| Mesh | Driver | Driven | Module | Centre distance | Ratio |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Barrel, 84 t | Centre pinion, 12 leaves | 0.12 | 5.760 mm | 7 |
-| 2 | Centre wheel, 80 t | Third pinion, 10 leaves | 0.09 | 4.050 mm | 8 |
-| 3 | Third wheel, 75 t | Fourth pinion, 10 leaves | 0.08 | 3.400 mm | 7.5 |
-| 4 | Fourth wheel, 84 t | Escape pinion, 7 leaves | 0.07 | 3.185 mm | 12 |
+| Mesh | Driver             | Driven                   | Module | Centre distance | Ratio |
+| ---- | ------------------ | ------------------------ | ------ | --------------- | ----- |
+| 1    | Barrel, 84 t       | Centre pinion, 12 leaves | 0.12   | 5.760 mm        | 7     |
+| 2    | Centre wheel, 80 t | Third pinion, 10 leaves  | 0.09   | 4.050 mm        | 8     |
+| 3    | Third wheel, 75 t  | Fourth pinion, 10 leaves | 0.08   | 3.400 mm        | 7.5   |
+| 4    | Fourth wheel, 84 t | Escape pinion, 7 leaves  | 0.07   | 3.185 mm        | 12    |
 
 Resulting speeds: barrel 1 rev / 7 h · centre 1 rev / h · third 8 rev / h · fourth (seconds)
 1 rev / min · escape wheel (20 teeth) 12 rev / min.
@@ -87,17 +91,17 @@ simulation; centre distances; tooth phase alignment; escape wheel advance per be
 
 ## 3. Materials
 
-| Material | Technique |
-| --- | --- |
-| Rhodium bridges | `MeshPhysicalNodeMaterial`, metalness 1, Côtes de Genève: band function → normal perturbation + anisotropy aligned to the stripes, polished anglage on bevels |
-| Main plate | perlage: hex grid of overlapping circular grains, tangential anisotropy per grain |
-| Gilt wheels | gilt colour, sunburst brushing (radial anisotropy) on spokes, polished chamfer |
-| Ruby jewels | transmission 1, IOR 1.762, dispersion, attenuation colour ruby, thickness |
-| Blued screws | heat-blued steel base + iridescence (thin film 250–520 nm) → blue to purple at grazing |
+| Material        | Technique                                                                                                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rhodium bridges | `MeshPhysicalNodeMaterial`, metalness 1, Côtes de Genève: band function → normal perturbation + anisotropy aligned to the stripes, polished anglage on bevels                          |
+| Main plate      | perlage: hex grid of overlapping circular grains, tangential anisotropy per grain                                                                                                      |
+| Gilt wheels     | gilt colour, sunburst brushing (radial anisotropy) on spokes, polished chamfer                                                                                                         |
+| Ruby jewels     | transmission 1, IOR 1.762, dispersion, attenuation colour ruby, thickness                                                                                                              |
+| Blued screws    | heat-blued steel base + iridescence (thin film 250–520 nm) → blue to purple at grazing                                                                                                 |
 | Guilloché dials | TSL engine-turning height field (barleycorn / sunburst / wave / basket) modulated by cover luminance → analytic normal; translucent grand-feu enamel via clearcoat + groove-depth tint |
-| Engraving | name rasterised to a generated mask, graver progress field, polished cut + travelling burr |
-| Lume | `#DDF5C8` emissive gated by `uLightsOut` |
-| Felt | sheen + fibre noise (parts tray) |
+| Engraving       | name rasterised to a generated mask, graver progress field, polished cut + travelling burr                                                                                             |
+| Lume            | `#DDF5C8` emissive gated by `uLightsOut`                                                                                                                                               |
+| Felt            | sheen + fibre noise (parts tray)                                                                                                                                                       |
 
 Environment: procedural "lightformer" scene (emissive softboxes and strip lights) baked with
 `PMREMGenerator.fromScene`; one animated raking key light (spot) with shadows on high tier.
@@ -117,6 +121,7 @@ Environment: procedural "lightformer" scene (emissive softboxes and strip lights
 ## 5. Section checklist
 
 ### Foundation
+
 - [x] git, CLAUDE.md, PLAN.md
 - [x] store, loop, eases, a11y
 - [x] mechanics: gearGen, train, balance, escapement, mainspring, sim + unit tests
@@ -129,10 +134,12 @@ Environment: procedural "lightformer" scene (emissive softboxes and strip lights
 - [x] audio engine + voices (runs without errors; its sound has not been judged by ear)
 
 ### 00 Regulating (loader)
+
 - [x] timegrapher trace settles with real loading progress
 - [x] readouts, sound on / continue silently, auto-continue after 4 s
 
 ### 01 Exploded view (hero)
+
 - [x] exploded movement, slow rotation under key light
 - [x] scroll assembly in watchmaking order (jewels, bridges, screws drive in)
 - [x] balance starts, train comes alive when assembled
@@ -140,40 +147,48 @@ Environment: procedural "lightformer" scene (emissive softboxes and strip lights
 - [x] role + line in Bodoni Moda; reduced motion = assembled, still, lit
 
 ### 02 Escapement
+
 - [x] macro close-up, balance out of focus behind
 - [x] manifesto one word per beat (4 Hz), all at once in reduced motion
 - [x] calibre specification sheet with 4 services
 
 ### 03 Complications
+
 - [x] movement turns to dial side; date-style project wheel behind aperture
 - [x] crown drag (detents) / scroll / arrow keys → instantaneous jump + snap sound
 - [x] guilloché enamel dial per project, sub-dial hands sweep
 - [x] click opens case study
 
 ### 04 Calibre sheet (/calibre/:slug)
+
 - [x] View Transition, caseback flip, guilloché hero
 - [x] technical sheet on paper, assembly notes, sub-dial metrics, enamel plaque gallery
 - [x] next calibre / back restores wheel position; back/forward; refresh
 
 ### 05 Gear train
+
 - [x] valid meshing train from stack data, sized by centrality
 - [x] grab-and-spin with inertia and correct ratios/directions
 - [x] hover lists projects; click disengages (clutch) and dependent projects stop
 
 ### 06 Perpetual calendar
+
 - [x] year/month/date/moon discs advance with scroll, milestones click in
 - [x] bio; portrait as line engraving
 
 ### 07 Parts tray
+
 - [x] 12 parts in velvet cups (engraved gilt labels instead of paper tags: paper read as clutter on velvet)
 - [x] pick up + inspect under loupe; filter chips with Flip
 
 ### 08 Wind the crown
+
 - [x] dying movement (amplitude, rate, light)
 - [x] wind by drag / space / arrows; ratchet clicks; mainspring coils; reserve refills
 - [x] lights out, lume CTA, copy email, socials, local time, availability
 
 ### Quality
+
 - [x] keyboard-only pass, skip link, focus brackets, AA contrast
 - [x] reduced motion pass
 - [x] static fallback pass
@@ -195,11 +210,11 @@ Environment: procedural "lightformer" scene (emissive softboxes and strip lights
   the movement group towards the camera rather than moving the camera.
 - D2. The loader's timegrapher is SVG (not WebGL) so it can paint before three.js is downloaded
   and respects "one canvas".
-- D3. Site-scale power reserve: the gauge shows the *page's* reserve (100 % at the top → 6 % at the
+- D3. Site-scale power reserve: the gauge shows the _page's_ reserve (100 % at the top → 6 % at the
   contact section), not the real 42 h. Winding uses the real ratchet/click mechanics but one crown
   turn restores 25 % of the site reserve so the finale takes four turns, not eighteen.
 - D4. Low-amplitude rate droop is exaggerated (`rate = 0.6 + 0.4·smoothstep(90°, 220°, amp)`) so
-  the dying movement in the finale is *visibly* slow. A real balance loses a few seconds a day, not
+  the dying movement in the finale is _visibly_ slow. A real balance loses a few seconds a day, not
   40 %.
 - D5. The simulation runs from boot. The hero holds the train still until the balance is placed
   (assembly ≥ 0.9), then takes up the drive from where it stopped. The offset is rounded to whole
@@ -207,7 +222,7 @@ Environment: procedural "lightformer" scene (emissive softboxes and strip lights
 - D6. File layout: lazy 3D scene modules live in `src/scenes/`; the DOM controllers for each
   section live in `src/sections/` and are loaded eagerly, so all content works without WebGL.
 - D7. One movement, four shots: hero (bridge side, exploded → assembled), escapement macro (the
-  bridges *and* the centre, third and fourth wheels lift away, because from the bridge side the
+  bridges _and_ the centre, third and fourth wheels lift away, because from the bridge side the
   fourth wheel hides the escape wheel), complications (flipped to the dial side, with case) and
   crown (dial side, blued "house" dial). The shots are blended by how far each section has
   entered the viewport.
@@ -251,16 +266,16 @@ Environment: procedural "lightformer" scene (emissive softboxes and strip lights
 
 ## 7. Measured (22 December 2026, Ryzen 5 laptop with integrated graphics, production build)
 
-| What | Result | Target |
-| --- | --- | --- |
-| Lighthouse, home, desktop (3 runs) | performance 72 / 60 / 74, accessibility 100, best practices 100, SEO 100 | 85 / 95 / 95 / 100 |
-| Lighthouse, case study, desktop | 89 / 100 / 100 / 100 | same |
-| Lighthouse, home, mobile (4× CPU throttle) | 35 / 100 / 100 / 100, LCP 5.1 s | same, LCP < 2.5 s |
-| LCP and CLS, home, desktop | 1.0 s, 0.007–0.043 | < 2.5 s, < 0.05 |
-| Initial JavaScript | 98 KB gz, then three.js 242 KB gz after first paint | < 350 KB |
-| Frame time, automatic tier, laptop throttled to 64 % clock | about 18 ms after the step down | 16.7 ms |
-| Frame time, high tier, laptop not throttled (earlier build) | 18–23 ms | 16.7 ms |
-| Unit tests | 48 passed | |
-| End-to-end | 33 passed: WebGPU 11, WebGL 2 12, static 10 | |
+| What                                                        | Result                                                                   | Target             |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------ |
+| Lighthouse, home, desktop (3 runs)                          | performance 72 / 60 / 74, accessibility 100, best practices 100, SEO 100 | 85 / 95 / 95 / 100 |
+| Lighthouse, case study, desktop                             | 89 / 100 / 100 / 100                                                     | same               |
+| Lighthouse, home, mobile (4× CPU throttle)                  | 35 / 100 / 100 / 100, LCP 5.1 s                                          | same, LCP < 2.5 s  |
+| LCP and CLS, home, desktop                                  | 1.0 s, 0.007–0.043                                                       | < 2.5 s, < 0.05    |
+| Initial JavaScript                                          | 98 KB gz, then three.js 242 KB gz after first paint                      | < 350 KB           |
+| Frame time, automatic tier, laptop throttled to 64 % clock  | about 18 ms after the step down                                          | 16.7 ms            |
+| Frame time, high tier, laptop not throttled (earlier build) | 18–23 ms                                                                 | 16.7 ms            |
+| Unit tests                                                  | 48 passed                                                                |                    |
+| End-to-end                                                  | 33 passed: WebGPU 11, WebGL 2 12, static 10                              |                    |
 
 The laptop was shared with other work, so the timings vary between runs. Nothing was measured on a real phone.

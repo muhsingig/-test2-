@@ -2,7 +2,7 @@
  * History API router with View Transitions. Routes: `/` and `/calibre/:slug`.
  * The home view stays in the DOM (hidden) so returning restores the exact scroll and wheel position.
  */
-import { projectBySlug, featured, meta, type Project } from '../content/site';
+import { projectBySlug, featured, meta, projectTitle, type Project } from '../content/site';
 import { renderCalibre } from '../render/templates';
 import { store, type Route } from './store';
 import { scroll } from './scroll';
@@ -19,6 +19,9 @@ function parse(path: string): Route {
   return { name: 'home' };
 }
 
+const samePage = (a: Route, b: Route) =>
+  a.name === b.name && (a.name === 'home' || (b.name === 'calibre' && a.slug === b.slug));
+
 function homeView() {
   return main.querySelector<HTMLElement>('[data-view="home"]')!;
 }
@@ -32,13 +35,13 @@ function apply(route: Route, opts: { restore?: number | null; wheel?: number | n
     const p = projectBySlug(route.slug) as Project;
     home.hidden = true;
     main.insertAdjacentHTML('beforeend', renderCalibre(p));
-    document.title = `${p.client}: ${p.title} — ${meta.title}`;
+    document.title = projectTitle(p);
     store.set('route', route);
     scroll.refresh();
     scroll.goTo(0, true);
     const h1 = main.querySelector<HTMLElement>('.cs-hero__title');
     focusWithoutScroll(h1);
-    announce(`Calibre sheet: ${p.client}, ${p.title}`);
+    announce(`${p.name}, ${p.kind}`);
   } else {
     home.hidden = false;
     document.title = meta.title;
@@ -54,7 +57,7 @@ function apply(route: Route, opts: { restore?: number | null; wheel?: number | n
       }
     }
     scroll.goTo(y ?? 0, true);
-    if (prev.name === 'calibre') announce('Back to the complications');
+    if (prev.name === 'calibre') announce('Back to all work');
   }
   for (const fn of listeners) fn(route, prev);
 }
@@ -74,6 +77,8 @@ export const router = {
     if (route.name === 'calibre') apply(route);
     addEventListener('popstate', () => {
       const r = parse(location.pathname);
+      // a link inside the page (skip to content) also lands here: same page, nothing to change
+      if (samePage(r, store.get('route'))) return;
       const st = (history.state ?? {}) as { y?: number };
       transition(() => apply(r, { restore: r.name === 'home' ? (st.y ?? homeScroll) : null }));
     });
@@ -91,10 +96,7 @@ export const router = {
   navigate(path: string, opts: { wheel?: number | null; replace?: boolean } = {}) {
     const route = parse(path);
     const cur = store.get('route');
-    if (
-      route.name === cur.name &&
-      (route.name === 'home' || (cur.name === 'calibre' && cur.slug === route.slug))
-    ) {
+    if (samePage(route, cur)) {
       if (route.name === 'home') scroll.goTo(0);
       return;
     }

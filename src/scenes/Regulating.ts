@@ -32,9 +32,6 @@ export function startLoader(): LoaderHandle {
   const trace = root.querySelector<SVGGElement>('[data-tg-trace]')!;
   const grid = root.querySelector<SVGGElement>('.tg__grid')!;
   const status = root.querySelector<HTMLElement>('[data-tg-status]')!;
-  const rate = root.querySelector<HTMLElement>('[data-tg="rate"]')!;
-  const amp = root.querySelector<HTMLElement>('[data-tg="amp"]')!;
-  const beat = root.querySelector<HTMLElement>('[data-tg="beat"]')!;
   document.documentElement.classList.add('is-loading');
 
   let g = '';
@@ -80,10 +77,6 @@ export function startLoader(): LoaderHandle {
       d.el.setAttribute('cx', x.toFixed(1));
       d.el.setAttribute('cy', d.y.toFixed(1));
     }
-    const noise = 1 - shownProgress;
-    rate.textContent = `${noise > 0.05 ? (rand() * 60 * noise + RATE_S_PER_DAY).toFixed(0).replace(/^(?!-)/, '+') : '+2'} s/d`;
-    amp.textContent = `${Math.round(movement.amplitudeDeg)}°`;
-    beat.textContent = `${(BEAT_ERROR_MS + Math.abs(rand()) * 2.4 * noise).toFixed(1)} ms`;
   });
 
   let resolveDone!: (v: 'sound' | 'silent') => void;

@@ -108,7 +108,7 @@ export async function startWorld(o: { onProgress: (p: number, status?: string) =
   const canvas = document.getElementById('world') as HTMLCanvasElement;
   store.set('tier', initialTier());
   const renderer: WebGPURenderer = await createRenderer(canvas);
-  o.onProgress(0.15, `Renderer: ${store.get('backend') === 'webgpu' ? 'WebGPU' : 'WebGL 2'}`);
+  o.onProgress(0.15, 'Starting the 3D view');
 
   let tier: Tier = store.get('tier');
   let settings = TIERS[tier];
@@ -355,13 +355,13 @@ export async function startWorld(o: { onProgress: (p: number, status?: string) =
   addEventListener('resize', resize);
 
   // eager modules are built during the loader: this is the real loading work the timegrapher shows
-  o.onProgress(0.3, 'Cutting wheels and finishing bridges…');
+  o.onProgress(0.3, 'Building the watch');
   const eager = slots.filter((s) => s.def.eager && s.def.route === store.get('route').name);
   await Promise.all(eager.map((s) => mount(s)));
   syncRoute();
-  o.onProgress(0.65, 'Compiling shaders…');
+  o.onProgress(0.65, 'Almost there');
   await scenePass.compileAsync(renderer);
-  o.onProgress(0.95, 'Regulating…');
+  o.onProgress(0.95, 'Almost there');
   let lost = false;
 
   // the other sections wait for the benchmark: compiling them would spoil it, and they are built for the
@@ -487,7 +487,7 @@ export async function startWorld(o: { onProgress: (p: number, status?: string) =
     pipeline.render();
   });
 
-  o.onProgress(1, 'Regulated. +2 s/d, 305°.');
+  o.onProgress(1, 'Ready');
 
   // then bring the other home sections up one at a time, while the visitor is still on the hero
   const warmUp = async () => {

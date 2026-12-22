@@ -1,8 +1,6 @@
 import '@fontsource-variable/bodoni-moda/opsz.css';
 import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 import '@fontsource-variable/hanken-grotesk/index.css';
-import '@fontsource/geist-mono/latin-400.css';
-import '@fontsource/geist-mono/latin-500.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/hud.css';
@@ -88,10 +86,10 @@ async function boot() {
   const wantWorld = params.get('backend') !== 'none';
   let worldReady: Promise<void> = Promise.resolve();
   if (wantWorld) {
-    loader.setProgress(0.08, 'Fetching the movement…');
+    loader.setProgress(0.08, 'Loading the watch');
     worldReady = import('./core/world')
       .then(async ({ startWorld }) => {
-        loader.setProgress(0.3, 'Starting the renderer…');
+        loader.setProgress(0.3, 'Starting the 3D view');
         await startWorld({ onProgress: (p, s) => loader.setProgress(0.3 + p * 0.7, s) });
       })
       .catch((err) => {
@@ -100,17 +98,15 @@ async function boot() {
       });
   } else fallback();
 
-  Promise.all([loader.done, worldReady.then(() => loader.setProgress(1, 'Regulated. +2 s/d, 305°.'))]).then(
-    async ([choice]) => {
-      if (choice === 'sound') await audio.enable();
-      await loader.close();
-      scroll.start();
-      scroll.refresh();
-      // debug/test jump: ?section=<id>
-      const jump = params.get('section');
-      if (jump && store.get('route').name === 'home') scroll.goTo(jump, true);
-    },
-  );
+  Promise.all([loader.done, worldReady.then(() => loader.setProgress(1, 'Ready'))]).then(async ([choice]) => {
+    if (choice === 'sound') await audio.enable();
+    await loader.close();
+    scroll.start();
+    scroll.refresh();
+    // debug/test jump: ?section=<id>
+    const jump = params.get('section');
+    if (jump && store.get('route').name === 'home') scroll.goTo(jump, true);
+  });
   // never block the visitor on loading: after 4 s the loader leaves even if the GPU is still busy
   loader.done.then(() =>
     setTimeout(() => {

@@ -246,7 +246,7 @@ export function initGearTrain() {
   const setHot = (i: number) => {
     S.hot = i;
     twins.forEach((el, k) => el?.classList.toggle('is-hot', k === i));
-    hoverEl.textContent = i >= 0 ? `${stack[i].name} — ${stack[i].note}` : '';
+    hoverEl.textContent = i >= 0 ? `${stack[i].name}: ${stack[i].note}` : '';
   };
 
   // ── engagement (the clutch) ──────────────────────────────────────────────────────────

@@ -1,16 +1,13 @@
 /**
- * Enamel plaques as SVG: the project's rose-engine pattern cut into silver, flooded with a
- * translucent grand-feu tint from its accent hue and framed in a gilt bezel. Pure string building
- * (no DOM, no three.js) so the sheet can draw them before the world has loaded, and the static
- * fallback can draw the whole dial the same way.
+ * The project dial as SVG: the rose-engine pattern cut into silver and flooded with a translucent
+ * enamel tint. Pure string building (no DOM, no three.js), for visitors without WebGPU or WebGL 2.
  */
 import type { Guilloche } from '../../content/site';
-import { engraving, type DrawingName } from './engravings';
 
 const TAU = Math.PI * 2;
 const f = (n: number) => n.toFixed(1);
 
-/** a tiny deterministic generator so a seed always cuts the same plaque */
+/** a tiny deterministic generator so a seed always cuts the same dial */
 function rng(seed: number) {
   let s = (seed * 2654435761) >>> 0 || 1;
   return () => {
@@ -125,67 +122,14 @@ export function guillochePaths(pattern: Guilloche, w: number, h: number, seed: n
 
 const giltStops = `<stop offset="0" stop-color="#e9cf86"/><stop offset=".28" stop-color="#b48a35"/><stop offset=".52" stop-color="#f3dc98"/><stop offset=".78" stop-color="#8f6c26"/><stop offset="1" stop-color="#d6b665"/>`;
 
-export interface PlaqueOptions {
-  pattern: Guilloche;
-  hue: number;
-  seed: number;
-  /** plaque index on the sheet (varies the cut) */
-  k: number;
-  /** text on the small gilt cartouche, e.g. 'AR-01-01 · I' */
-  mark: string;
-  /** the subject engraved over the pattern */
-  drawing?: DrawingName;
-  /** unique id prefix for gradients */
-  id: string;
-}
-
-export function plaqueSvg(o: PlaqueOptions): string {
-  const W = 400;
-  const H = 300;
-  const c = enamelCss(o.hue);
-  const p = guillochePaths(o.pattern, W, H, o.seed, o.k);
-  const id = o.id;
-  // each cut is a dark shoulder with gilt laid in it; the pattern is stoned back underneath
-  const cuts = o.drawing ? engraving(o.drawing) : [];
-  const subject = cuts.length
-    ? `<rect width="${W}" height="${H}" fill="url(#${id}-q)"/>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">${cuts
-        .map(({ d, w = 1.4, soft }) =>
-          soft
-            ? `<path d="${d}" stroke="${c.crest}" stroke-opacity=".75" stroke-width="${w}"/>`
-            : `<path d="${d}" transform="translate(.9 1.1)" stroke="#04060a" stroke-opacity=".7" stroke-width="${w + 0.8}"/><path d="${d}" stroke="#ecd394" stroke-width="${w}"/>`,
-        )
-        .join('')}</g>`
-    : '';
-  return `<svg class="plaque__svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-<defs>
-<linearGradient id="${id}-e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.light}"/><stop offset=".55" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.deep}"/></linearGradient>
-<radialGradient id="${id}-g" cx="${30 + o.k * 20}%" cy="18%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient>
-<linearGradient id="${id}-b" x1="0" y1="0" x2="1" y2="1">${giltStops}</linearGradient>
-<radialGradient id="${id}-q" cx="50%" cy="47%" r="62%"><stop offset="0" stop-color="${c.deep}" stop-opacity=".78"/><stop offset=".7" stop-color="${c.deep}" stop-opacity=".6"/><stop offset="1" stop-color="${c.deep}" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="${W}" height="${H}" fill="url(#${id}-e)"/>
-<path d="${p.grooves}" fill="none" stroke="${c.deep}" stroke-opacity=".62" stroke-width="1.5"/>
-<path d="${p.crests}" fill="none" stroke="${c.crest}" stroke-opacity=".3" stroke-width=".7"/>
-${subject}
-<rect width="${W}" height="${H}" fill="url(#${id}-g)"/>
-<rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="3" fill="none" stroke="url(#${id}-b)" stroke-width="10"/>
-<rect x="10.5" y="10.5" width="${W - 21}" height="${H - 21}" rx="1.5" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1"/>
-<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="4" fill="none" stroke="#5a4416" stroke-width="1"/>
-<g transform="translate(${W / 2} ${H - 24})">
-<rect x="-58" y="-9" width="116" height="18" rx="1" fill="url(#${id}-b)" stroke="#5a4416" stroke-width=".6"/>
-<text y="3.2" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8.4" letter-spacing=".9" fill="#2a1f08">${o.mark}</text>
-</g>
-</svg>`;
-}
-
 export interface DialSvgOptions {
   pattern: Guilloche;
   hue: number;
   seed: number;
-  client: string;
-  code: string;
-  workshop: string;
+  name: string;
+  /** small print under the name */
+  line: string;
+  maker: string;
   date: Date;
 }
 
@@ -236,13 +180,14 @@ export function dialSvg(o: DialSvgOptions): string {
 <circle r="168" fill="url(#cs-fb-e)"/>
 <g transform="translate(-200 -200)"><path d="${p.grooves}" fill="none" stroke="${c.deep}" stroke-opacity=".6" stroke-width="1.5"/><path d="${p.crests}" fill="none" stroke="${c.crest}" stroke-opacity=".28" stroke-width=".7"/></g>
 </g>
-<g stroke="#ede8df">${ticks.join('')}</g>
+<g stroke="#e8eaec">${ticks.join('')}</g>
 <g fill="url(#cs-fb-b)">${idx.join('')}</g>
 <circle cy="76" r="38" fill="#d8d6d0"/>
 <circle cy="76" r="38" fill="none" stroke="#1d1f22" stroke-opacity=".3"/>
 <g stroke="#1d1f22">${subTicks.join('')}</g>
-<text y="-64" text-anchor="middle" font-family="'Bodoni Moda Variable', serif" font-size="${o.client.length > 11 ? 13 : 17}" letter-spacing="${o.client.length > 11 ? 1.6 : 3}" fill="#c8a24a">${o.client.toUpperCase()}</text>
-<text y="-46" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="7" letter-spacing="1.4" fill="#ede8df">${o.code} · ${o.workshop}</text>
+<text y="-64" text-anchor="middle" font-family="'Bodoni Moda Variable', serif" font-size="${o.name.length > 11 ? 13 : 17}" letter-spacing="${o.name.length > 11 ? 1.6 : 3}" fill="#c8a24a">${o.name.toUpperCase()}</text>
+<text y="-46" text-anchor="middle" font-family="'Hanken Grotesk Variable', sans-serif" font-weight="500" font-size="8" letter-spacing="1.4" fill="#e8eaec">${o.line}</text>
+<text y="-32" text-anchor="middle" font-family="'Hanken Grotesk Variable', sans-serif" font-weight="600" font-size="6" letter-spacing="1.4" fill="#e8eaec">${o.maker}</text>
 <g fill="url(#cs-fb-h)">
 <path transform="rotate(${f(hA)})" d="M-2.6 16 L2.6 16 L3 0 L1.6 -64 L0 -88 L-1.6 -64 L-3 0 Z"/>
 <path transform="rotate(${f(mA)})" d="M-2 20 L2 20 L2.4 0 L1.2 -112 L0 -140 L-1.2 -112 L-2.4 0 Z"/>

@@ -5,37 +5,33 @@
  */
 import {
   about,
-  complications,
-  contact,
-  featured,
-  calibreSheet,
   calendarCopy,
   colophon,
+  complications,
+  contact,
+  contactLink,
+  escapement,
+  featured,
   gearTrainCopy,
   hero,
-  manifesto,
+  loader,
   meta,
   navigation,
   partsTray,
   person,
+  projectPage,
   projects,
+  published,
   sections,
   services,
-  servicesSheet,
   stack,
   techById,
   timeline,
-  workshop,
   type Project,
 } from '../content/site';
 
 export const esc = (s: string | number) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-const label = (id: string) => {
-  const s = sections.find((x) => x.id === id)!;
-  return `<p class="eng-label"><span class="eng-label__index">${s.index}</span> ${esc(s.label)}</p>`;
-};
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 const MONTHS = calendarCopy.months;
@@ -47,22 +43,19 @@ const forInput = (mouse: string, touch: string) =>
 /** the flat crown (static fallback) and the cue drawn beside the rendered one */
 const CROWN_ART = `<svg viewBox="-60 -60 120 120" aria-hidden="true" focusable="false"><g class="crown-ctl__knurl" data-knurl></g><circle r="34" class="crown-ctl__face"/><circle r="6" class="crown-ctl__boss"/></svg><span class="crown-ctl__cue" aria-hidden="true"><svg viewBox="0 0 12 60" focusable="false"><path d="M2 8 Q 13 30 2 52 M2 8 l-1 6 M2 8 l6 2 M2 52 l-1 -6 M2 52 l6 -2"/></svg></span>`;
 
-/** 4100 → 4,100 */
-const figure = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 3 });
+/** a picture of a project's own screen */
+const shot = (p: Project, k: number, cls: string, alt = '') =>
+  `<img class="${cls}" src="/calibres/${p.slug}/${p.shots[k].file}" alt="${esc(alt)}" width="1200" height="900" loading="lazy" decoding="async">`;
 
-const socials = () =>
-  person.socials.map((x) => `<li><a href="${esc(x.href)}">${esc(x.label)}</a></li>`).join('');
+const toolNames = (p: Project) => p.stack.map((s) => esc(techById(s)?.name ?? s)).join(', ');
 
-/** what a part is called on its label: the client for featured work, the project's own name otherwise */
-const partName = (p: Project) => (p.featured ? p.client : p.title.split(':')[0]);
+const mainContact = (cls = '') =>
+  `<a${cls ? ` class="${cls}"` : ''} href="${esc(contactLink.href)}">${esc(contactLink.text)}</a>`;
 
 export function renderHud(): string {
   return `
 <header class="hud" data-hud>
-  <div class="hud__mark"><a class="hud__home" href="/" data-link aria-label="${esc(person.name)}, home">
-    <span class="hud__workshop"><span class="hud__workshop-long">${esc(workshop.name)}</span><span class="hud__workshop-short" aria-hidden="true">${esc(workshop.name.split(' · ')[0])}</span></span>
-  </a>
-  <p class="hud__section" aria-live="off"><span data-hud-index>01</span><span data-hud-label>Exploded view</span></p></div>
+  <a class="hud__home" href="/" data-link>${esc(person.name)}</a>
   <nav class="hud__nav" aria-label="Main"><ul>${navigation.map((x) => `<li><a href="/#${x.to}" data-goto="${x.to}">${esc(x.label)}</a></li>`).join('')}</ul></nav>
   <div class="hud__right">
     <div class="toggles" role="group" aria-label="Preferences">
@@ -82,8 +75,7 @@ export function renderHud(): string {
     </div>
   </div>
 </header>
-<nav class="reserve" aria-label="Power reserve and sections">
-  <p class="reserve__title" aria-hidden="true">Power<br>reserve</p>
+<nav class="reserve" aria-label="Sections">
   <div class="reserve__gauge" aria-hidden="true">
     <svg viewBox="0 0 40 400" preserveAspectRatio="none" focusable="false"><path class="reserve__arc" d="M30 6 Q 10 200 30 394"/></svg>
     <span class="reserve__hand" data-reserve-hand></span>
@@ -97,7 +89,6 @@ export function renderHud(): string {
       )
       .join('')}
   </ol>
-  <p class="reserve__value" aria-live="off"><span data-reserve-value>100</span>%</p>
 </nav>`;
 }
 
@@ -105,24 +96,17 @@ export function renderLoader(): string {
   return `
 <div class="loader" id="loader" role="dialog" aria-modal="false" aria-labelledby="loader-title">
   <div class="loader__inner">
-    <p class="eng-label"><span class="eng-label__index">00</span> Regulating</p>
-    <h2 class="loader__title" id="loader-title">${esc(workshop.calibre)} on the timegrapher</h2>
+    <h2 class="loader__title" id="loader-title">${esc(loader.title)}</h2>
     <div class="tg" aria-hidden="true">
       <svg class="tg__screen" viewBox="0 0 600 220" preserveAspectRatio="none" focusable="false">
         <g class="tg__grid"></g>
         <g class="tg__trace" data-tg-trace></g>
       </svg>
     </div>
-    <dl class="tg__readouts">
-      <div><dt>Rate</dt><dd data-tg="rate">+0 s/d</dd></div>
-      <div><dt>Amplitude</dt><dd data-tg="amp">0°</dd></div>
-      <div><dt>Beat error</dt><dd data-tg="beat">0.0 ms</dd></div>
-      <div><dt>Frequency</dt><dd>28,800 vph</dd></div>
-    </dl>
-    <p class="loader__status" data-tg-status aria-live="polite">Preparing the movement…</p>
+    <p class="loader__status" data-tg-status aria-live="polite">Loading the watch</p>
     <div class="loader__actions">
-      <button type="button" class="btn btn--line" data-loader="sound">Sound on</button>
-      <button type="button" class="btn btn--quiet" data-loader="silent">Continue silently</button>
+      <button type="button" class="btn btn--main" data-loader="sound">${esc(loader.sound)}</button>
+      <button type="button" class="btn btn--quiet" data-loader="silent">${esc(loader.silent)}</button>
     </div>
   </div>
 </div>`;
@@ -134,53 +118,42 @@ function renderHero(): string {
   <div class="s-hero__sticky">
     <div class="anchor anchor--hero" data-anchor="hero"></div>
     <div class="s-hero__copy">
-      <p class="eng-label s-hero__kicker"><span class="eng-label__index">01</span> ${esc(hero.kicker)} · ${esc(person.city)}</p>
-      <h1 class="s-hero__title" id="hero-title">
-        <span class="s-hero__name">${esc(person.name)}</span>
-        <span class="s-hero__role">${esc(person.role)
-          .split(' ')
-          .map((w, i) => `<span class="s-hero__word" style="--i:${i}">${w}</span>`)
-          .join(' ')}</span>
-      </h1>
+      <h1 class="s-hero__title" id="hero-title">${person.name
+        .split(' ')
+        .map((w) => `<span class="s-hero__word">${esc(w)}</span>`)
+        .join(' ')}</h1>
       <p class="s-hero__line">${esc(hero.line)}</p>
+      <p><a class="btn btn--main" href="#complications" data-goto="complications">${esc(hero.work)}</a></p>
     </div>
-    <div class="s-hero__readout" aria-hidden="true">
-      <p><span>Assembly</span> <b data-assembly-count>00</b>/<b data-assembly-total>00</b> parts</p>
-      <p><span>Operation</span> <b data-assembly-step>Exploded</b></p>
-      <p class="s-hero__hint" data-assembly-hint>${esc(hero.scrollHint)}</p>
-    </div>
+    <p class="s-hero__hint" data-assembly-hint aria-hidden="true">${esc(hero.scrollHint)}</p>
   </div>
 </section>`;
 }
 
 function renderEscapement(): string {
-  const words = manifesto.text.split(' ');
+  const words = escapement.text.split(' ');
   return `
 <section class="s-esc" id="escapement" aria-labelledby="esc-title" data-section="escapement">
   <div class="s-esc__sticky">
     <div class="anchor anchor--esc" data-anchor="escapement"></div>
     <div class="s-esc__copy">
-      ${label('escapement')}
-      <h2 class="s-esc__title" id="esc-title">${esc(manifesto.heading)}</h2>
+      <h2 class="s-esc__title" id="esc-title">${esc(escapement.heading)}</h2>
       <p class="s-esc__text" data-manifesto>${words.map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ')}</p>
     </div>
   </div>
   <div class="s-esc__sheet">
-    <h3 class="eng-label s-esc__sheet-title">${esc(servicesSheet.title)}</h3>
-    <div class="spec-wrap">
-      <table class="spec">
-        <caption class="sr-only">${esc(servicesSheet.caption)}</caption>
-        <thead><tr>${[servicesSheet.code, servicesSheet.name, servicesSheet.length, servicesSheet.receive, servicesSheet.detail].map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
-        <tbody>
-          ${services
-            .map(
-              (s) =>
-                `<tr><td class="spec__code">${esc(s.code)}</td><th scope="row">${esc(s.name)}</th><td data-label="${esc(servicesSheet.length)}">${esc(s.length)}</td><td data-label="${esc(servicesSheet.receive)}">${esc(s.receive)}</td><td class="spec__detail">${esc(s.detail)}</td></tr>`,
-            )
-            .join('')}
-        </tbody>
-      </table>
-    </div>
+    <h3 class="s-esc__sheet-title">${esc(services.heading)}</h3>
+    <ul class="makes">
+      ${services.items
+        .map(
+          (s) =>
+            `<li class="make"><h4 class="make__name">${esc(s.category)}</h4><p class="make__text">${esc(s.text)}</p><ul class="make__work">${projects
+              .filter((p) => p.category === s.category)
+              .map((p) => `<li><a href="/calibre/${p.slug}" data-link>${esc(p.name)}</a></li>`)
+              .join('')}</ul></li>`,
+        )
+        .join('')}
+    </ul>
   </div>
 </section>`;
 }
@@ -190,25 +163,23 @@ function renderComplications(): string {
 <section class="s-cx" id="complications" aria-labelledby="cx-title" data-section="complications" style="--count:${featured.length}">
   <div class="s-cx__sticky">
     <div class="s-cx__head">
-      ${label('complications')}
       <h2 class="s-cx__title" id="cx-title">${esc(complications.heading)}</h2>
     </div>
     <div class="s-cx__watch">
-      <a class="s-cx__dial anchor" data-anchor="dial" href="/calibre/${featured[0].slug}" data-link data-cx-dial aria-label="Open the calibre sheet for ${esc(featured[0].client)}"></a>
+      <a class="s-cx__dial anchor" data-anchor="dial" href="/calibre/${featured[0].slug}" data-link data-cx-dial aria-label="Read about ${esc(featured[0].name)}"></a>
       <div class="crown-ctl crown-ctl--dial" role="slider" tabindex="0" data-cx-crown
         aria-label="${esc(complications.crownLabel)}" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="${featured.length}" aria-valuenow="1"
-        aria-valuetext="1 of ${featured.length}: ${esc(featured[0].client)}, ${esc(featured[0].title)}" aria-describedby="cx-hint">${CROWN_ART}</div>
+        aria-valuetext="1 of ${featured.length}: ${esc(featured[0].name)}, ${esc(featured[0].kind)}" aria-describedby="cx-hint">${CROWN_ART}</div>
     </div>
     <div class="s-cx__info" data-cx-info aria-live="polite">
       ${featured
         .map(
           (p, i) => `
       <article class="cx-card${i === 0 ? ' is-active' : ''}" data-cx-card="${i}" ${i === 0 ? '' : 'hidden'}>
-        <p class="cx-card__no">No. ${pad(i + 1)} <span>/ ${pad(featured.length)}</span></p>
-        <h3 class="cx-card__title"><span class="cx-card__client">${esc(p.client)}</span> <span class="cx-card__what">${esc(p.title)}</span></h3>
+        ${shot(p, 0, 'cx-card__shot')}
+        <h3 class="cx-card__title">${esc(p.name)}<span class="sr-only">, </span><span class="cx-card__what">${esc(p.kind)}</span></h3>
         <p class="cx-card__summary">${esc(p.summary)}</p>
-        <dl class="cx-card__meta"><div><dt>${esc(calibreSheet.year)}</dt><dd>${p.year}</dd></div><div><dt>${esc(calibreSheet.role)}</dt><dd>${esc(p.role)}</dd></div></dl>
-        <a class="link-arrow" href="/calibre/${p.slug}" data-link>${esc(complications.open)} <span aria-hidden="true">→</span></a>
+        <a class="btn btn--main" href="/calibre/${p.slug}" data-link>${esc(complications.open)}<span class="sr-only"> about ${esc(p.name)}</span></a>
       </article>`,
         )
         .join('')}
@@ -216,7 +187,7 @@ function renderComplications(): string {
     <div class="s-cx__control">
       <p class="s-cx__hint" id="cx-hint">${esc(complications.hint)}</p>
       <ol class="s-cx__list">
-        ${featured.map((p, i) => `<li><button type="button" data-cx-goto="${i}" aria-current="${i === 0}"><span>${pad(i + 1)}</span> ${esc(p.client)}</button></li>`).join('')}
+        ${featured.map((p, i) => `<li><button type="button" data-cx-goto="${i}" aria-current="${i === 0}">${esc(p.name)}</button></li>`).join('')}
       </ol>
     </div>
   </div>
@@ -227,7 +198,6 @@ function renderGearTrain(): string {
   return `
 <section class="s-gt" id="gear-train" aria-labelledby="gt-title" data-section="gear-train">
   <div class="s-gt__head">
-    ${label('gear-train')}
     <h2 class="s-gt__title" id="gt-title">${esc(gearTrainCopy.heading)}</h2>
     <p class="s-gt__intro">${forInput(gearTrainCopy.intro, gearTrainCopy.introTouch)}</p>
   </div>
@@ -250,7 +220,7 @@ function renderGearTrain(): string {
         ${projects
           .map(
             (p) =>
-              `<li class="gt-project" data-gt-project="${p.slug}"><span class="gt-project__dial" aria-hidden="true"><svg viewBox="-10 -10 20 20" focusable="false"><circle r="8.5"/><line x1="0" y1="2" x2="0" y2="-7" data-gt-hand/></svg></span><span class="gt-project__name">${esc(partName(p))}</span> <span class="gt-project__stack">${p.stack.map((s) => esc(techById(s)?.name ?? s)).join(' · ')}</span><span class="gt-project__state" data-gt-state>${esc(gearTrainCopy.turning)}</span></li>`,
+              `<li class="gt-project" data-gt-project="${p.slug}"><span class="gt-project__dial" aria-hidden="true"><svg viewBox="-10 -10 20 20" focusable="false"><circle r="8.5"/><line x1="0" y1="2" x2="0" y2="-7" data-gt-hand/></svg></span><span class="gt-project__name">${esc(p.name)}</span> <span class="gt-project__state" data-gt-state>${esc(gearTrainCopy.turning)}</span></li>`,
           )
           .join('')}
       </ul>
@@ -271,7 +241,6 @@ function renderCalendar(assets: string[]): string {
       </div>
     </div>
     <div class="s-cal__copy">
-      ${label('calendar')}
       <h2 class="s-cal__title" id="cal-title">${esc(about.heading)}</h2>
       <div class="s-cal__bio">${about.bio.map((b) => `<p>${esc(b)}</p>`).join('')}</div>
       <figure class="s-cal__portrait anchor" data-anchor="portrait">
@@ -283,7 +252,7 @@ function renderCalendar(assets: string[]): string {
       ${timeline
         .map(
           (m, i) =>
-            `<li class="ms${i === 0 ? ' is-active' : ''}" data-ms="${i}"><time datetime="${m.year}-${pad(m.month)}-${pad(m.day)}">${pad(m.day)} ${MONTHS[m.month - 1]} ${m.year}</time><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p></li>`,
+            `<li class="ms${i === 0 ? ' is-active' : ''}" data-ms="${i}"><time datetime="${m.year}-${pad(m.month)}-${pad(m.day)}">${m.day} ${MONTHS[m.month - 1]} ${m.year}</time><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p></li>`,
         )
         .join('')}
     </ol>
@@ -295,10 +264,9 @@ function renderPartsTray(): string {
   return `
 <section class="s-pt" id="parts-tray" aria-labelledby="pt-title" data-section="parts-tray">
   <div class="s-pt__head">
-    ${label('parts-tray')}
     <h2 class="s-pt__title" id="pt-title">${esc(partsTray.heading)}</h2>
     <p class="s-pt__hint">${forInput(partsTray.hint, partsTray.hintTouch)}</p>
-    <div class="chips" role="group" aria-label="Filter parts">
+    <div class="chips" role="group" aria-label="Filter projects">
       ${partsTray.filters.map((f, i) => `<button type="button" class="chip" data-pt-filter="${f}" aria-pressed="${i === 0}">${f}</button>`).join('')}
     </div>
   </div>
@@ -307,7 +275,7 @@ function renderPartsTray(): string {
       ${[...projects.filter((p) => !p.featured), ...featured]
         .map(
           (p) =>
-            `<li class="tray__cell" data-pt-cell="${p.slug}" data-category="${p.category}"><button type="button" class="tray__part" data-pt-part="${p.slug}" aria-expanded="false" aria-controls="pt-detail"><span class="tray__slot anchor" data-pt-slot="${p.slug}" aria-hidden="true"></span><span class="tag"><span class="tag__title">${esc(partName(p))}</span><span class="tag__meta">${p.year} · ${esc(p.part)}</span></span><span class="sr-only">${esc(p.title)}, ${p.category}</span></button></li>`,
+            `<li class="tray__cell" data-pt-cell="${p.slug}" data-category="${p.category}"><button type="button" class="tray__part" data-pt-part="${p.slug}" aria-expanded="false" aria-controls="pt-detail"><span class="tray__slot anchor" data-pt-slot="${p.slug}" aria-hidden="true"></span><span class="tag"><span class="tag__title">${esc(p.name)}</span><span class="sr-only">, </span><span class="tag__meta">${esc(p.kind)}</span></span></button></li>`,
         )
         .join('')}
     </ul>
@@ -329,25 +297,17 @@ function renderCrown(): string {
         aria-label="Winding crown" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6" aria-valuetext="Power reserve 6 percent">${CROWN_ART}</div>
     </div>
     <div class="s-cr__prompt" data-cr-prompt>
-      ${label('crown')}
-      <h2 class="s-cr__title" id="cr-title">${esc(contact.low)}</h2>
+      <h2 class="s-cr__title" id="cr-title">${esc(contact.heading)}</h2>
       <p class="s-cr__hint">${forInput(contact.windHint, contact.windHintTouch)}</p>
       <div class="s-cr__wind">
-        <button type="button" class="btn btn--line s-cr__button" data-cr-button>${esc(contact.windButton)}</button>
+        <button type="button" class="btn btn--main s-cr__button" data-cr-button>${esc(contact.windButton)}</button>
       </div>
-      <p class="s-cr__meter" aria-hidden="true"><span>Reserve</span> <b data-cr-value>6</b>%</p>
-      <p class="s-cr__direct">${esc(contact.direct)} <a href="mailto:${esc(person.email)}">${esc(person.email)}</a></p>
+      <p class="s-cr__direct">${esc(contact.direct)} ${mainContact()}</p>
     </div>
     <div class="s-cr__cta" data-cr-cta hidden>
-      <p class="eng-label">${esc(workshop.calibre)} · running</p>
       <h2 class="s-cr__headline">${esc(contact.cta)}</h2>
-      <p class="s-cr__email"><a href="mailto:${esc(person.email)}">${esc(person.email)}</a>
-        <button type="button" class="btn btn--quiet" data-copy-email>${esc(contact.copy)}</button></p>
-      <ul class="s-cr__socials">${socials()}</ul>
-      <dl class="s-cr__facts">
-        <div><dt>${esc(contact.localTime)} ${esc(person.city)}</dt><dd data-local-time>--:--:--</dd></div>
-        <div><dt>Availability</dt><dd>${esc(person.availability)}</dd></div>
-      </dl>
+      <p class="s-cr__link">${mainContact()}</p>
+      <p class="s-cr__time">${esc(contact.localTime)} ${esc(person.city)}: <span data-local-time>--:--:--</span></p>
     </div>
   </div>
 </section>`;
@@ -365,68 +325,44 @@ export function renderHome(assets: string[] = []): string {
   ${renderCalendar(assets)}
   ${renderPartsTray()}
   ${renderCrown()}
-  <footer class="colophon"><p>${esc(workshop.name)} · ${esc(person.city)} · ${esc(colophon)}</p>
-    <p><a class="colophon__email" href="mailto:${esc(person.email)}">${esc(person.email)}</a></p>
-    <ul>${socials()}</ul></footer>
+  <footer class="colophon"><p>${esc(colophon)}</p><p>${mainContact()}</p></footer>
 </div>`;
 }
 
 export function renderCalibre(p: Project): string {
-  const i = projects.indexOf(p);
-  const next = projects[(i + 1) % projects.length];
+  const next = projects[(projects.indexOf(p) + 1) % projects.length];
   const fi = featured.indexOf(p);
   return `
 <article class="view view--calibre" data-view="calibre" data-slug="${p.slug}" style="--accent-h:${p.accentHue}">
   <header class="cs-hero">
     <div class="cs-hero__dial anchor" data-anchor="calibre-hero" aria-hidden="true"></div>
     <div class="cs-hero__copy">
-      <p class="eng-label">${esc(calibreSheet.label)} · ${esc(workshop.code)}-${pad(i + 1)}</p>
-      <h1 class="cs-hero__title"><span>${esc(p.client)}</span> ${esc(p.title)}</h1>
+      <h1 class="cs-hero__title">${esc(p.name)}<span class="sr-only">, ${esc(p.kind)}</span></h1>
       <p class="cs-hero__summary">${esc(p.summary)}</p>
-      ${p.url ? `<a class="link-arrow" href="${esc(p.url)}" rel="noopener">${esc(calibreSheet.visit)} <span aria-hidden="true">→</span></a>` : ''}
+      <p class="cs-hero__links">${p.url ? `<a class="btn btn--main" href="${esc(p.url)}">${esc(projectPage.visit)}</a>` : ''}<a class="btn ${p.url ? 'btn--quiet' : 'btn--main'}" href="${esc(p.repo)}">${esc(projectPage.code)}</a></p>
     </div>
   </header>
   <div class="cs-sheet">
-    <dl class="cs-specs">
-      <div><dt>${esc(calibreSheet.client)}</dt><dd>${esc(p.client)}</dd></div>
-      <div><dt>${esc(calibreSheet.year)}</dt><dd>${p.year}</dd></div>
-      <div><dt>${esc(calibreSheet.role)}</dt><dd>${esc(p.role)}</dd></div>
-      <div><dt>${esc(calibreSheet.timeline)}</dt><dd>${esc(p.timeline)}</dd></div>
-      <div><dt>${esc(calibreSheet.category)}</dt><dd>${esc(p.category)}</dd></div>
-      <div><dt>${esc(calibreSheet.finish)}</dt><dd>${esc(calibreSheet.finishValue.replace('{p}', p.guillochePattern))}</dd></div>
-    </dl>
-    <section class="cs-parts" aria-labelledby="cs-stack"><h2 id="cs-stack" class="eng-label">${esc(calibreSheet.components)}</h2>
-      <ul>${p.stack.map((s, k) => `<li><span class="cs-parts__no">${pad(k + 1)}</span>${esc(techById(s)?.name ?? s)}</li>`).join('')}</ul>
-    </section>
-    <section class="cs-notes" aria-labelledby="cs-notes-title">
-      <h2 id="cs-notes-title" class="cs-notes__title">${esc(calibreSheet.notes)}</h2>
-      <div class="cs-note"><h3>${esc(calibreSheet.problem)}</h3><p>${esc(p.problem)}</p></div>
-      <div class="cs-note"><h3>${esc(calibreSheet.approach)}</h3><p>${esc(p.approach)}</p></div>
-      <div class="cs-note"><h3>${esc(calibreSheet.outcome)}</h3><p>${esc(p.outcome)}</p></div>
-    </section>
-    <section class="cs-metrics" aria-labelledby="cs-metrics-title">
-      <h2 id="cs-metrics-title" class="eng-label">${esc(calibreSheet.measured)}</h2>
-      <ul>${p.metrics
-        .map(
-          (m) => `<li class="subdial" style="--v:${Math.min(1, m.value / m.max)}">
-        <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><circle r="44" class="subdial__ring"/><g class="subdial__ticks"></g><line class="subdial__hand" x1="0" y1="8" x2="0" y2="-38"/><circle r="3" class="subdial__pin"/><text class="subdial__scale" x="-29" y="50">0</text><text class="subdial__scale" x="29" y="50">${figure(m.max)}</text></svg>
-        <p class="subdial__value"><b>${figure(m.value)}</b>${esc(m.unit)}</p><p class="subdial__label">${esc(m.label)}</p></li>`,
-        )
-        .join('')}</ul>
-    </section>
-    <section class="cs-gallery" aria-labelledby="cs-gallery-title">
-      <h2 id="cs-gallery-title" class="eng-label">${esc(calibreSheet.plaques)}</h2>
-      <ul>${p.gallery
-        .map(
-          (g, k) =>
-            `<li class="plaque" style="--k:${k}"><figure><div class="plaque__enamel" data-plaque="${k}" role="img" aria-label="${esc(g)}"></div><figcaption><span>${pad(k + 1)}</span> ${esc(g)}</figcaption></figure></li>`,
-        )
-        .join('')}</ul>
-    </section>
-    <p class="cs-enquire">${esc(calibreSheet.enquire)} <a href="mailto:${esc(person.email)}">${esc(person.email)}</a></p>
-    <nav class="cs-nav" aria-label="${esc(calibreSheet.nav)}">
-      <a class="link-arrow" href="/" data-link data-back${fi >= 0 ? ` data-wheel="${fi}"` : ''}><span aria-hidden="true">←</span> ${esc(calibreSheet.back)}</a>
-      <a class="link-arrow cs-nav__next" href="/calibre/${next.slug}" data-link>${esc(calibreSheet.next)} ${esc(next.client)} <span aria-hidden="true">→</span></a>
+    <div class="cs-notes">
+      <section class="cs-note"><h2>${esc(projectPage.about)}</h2><p>${esc(p.about)}</p></section>
+      <section class="cs-note"><h2>${esc(projectPage.build)}</h2><p>${esc(p.build)}</p></section>
+      <dl class="cs-specs">
+        <div><dt>${esc(projectPage.category)}</dt><dd>${esc(p.kind.replace(/^[a-z]/, (c) => c.toUpperCase()))}</dd></div>
+        <div><dt>${esc(projectPage.published)}</dt><dd>${esc(published(p))}</dd></div>
+        <div><dt>${esc(projectPage.tools)}</dt><dd>${toolNames(p)}</dd></div>
+      </dl>
+    </div>
+    ${
+      p.shots.length
+        ? `<section class="cs-shots" data-count="${p.shots.length}" aria-labelledby="cs-shots-title">
+      <h2 id="cs-shots-title">${esc(projectPage.shots)}</h2>
+      <ul>${p.shots.map((s, k) => `<li><figure>${shot(p, k, 'cs-shots__img', s.caption)}<figcaption aria-hidden="true">${esc(s.caption)}</figcaption></figure></li>`).join('')}</ul>
+    </section>`
+        : ''
+    }
+    <nav class="cs-nav" aria-label="${esc(projectPage.nav)}">
+      <a class="cs-nav__next" href="/calibre/${next.slug}" data-link>${esc(projectPage.next)} ${esc(next.name)}</a>
+      <a class="link" href="/" data-link data-back${fi >= 0 ? ` data-wheel="${fi}"` : ''}>${esc(projectPage.back)}</a>
     </nav>
   </div>
 </article>`;
