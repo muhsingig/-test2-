@@ -48,7 +48,7 @@ export const workshop = {
 export const meta = {
   title: `${person.name} — ${person.role} · ${workshop.calibre}`,
   description: `${person.name} is a ${person.role.toLowerCase()} in ${person.city} building interactive 3D, motion and product engineering that keeps running. Every part has a reason to turn.`,
-  url: 'https://example.com',
+  url: 'https://movement-portfolio.vercel.app',
 };
 
 export type Category = 'WebGL' | 'Motion' | 'Product' | 'Experimental';

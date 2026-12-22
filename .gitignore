@@ -6,3 +6,4 @@ shots*/
 .lighthouse
 *.log
 .vercel
+.env*
